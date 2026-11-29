@@ -23,7 +23,7 @@ var _side_by_side: bool = true
 
 func _ready() -> void:
 	if has_node("/root/AudioManager"):
-		AudioManager.play_music("menu")
+		AudioManager.play_music("loop_start")
 	UiBackdrop.attach(self)
 	_selected = GameManager.firma_selected_chapter
 	if _chapter(_selected).is_empty():

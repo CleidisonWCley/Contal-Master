@@ -30,7 +30,7 @@ var _card_badges: Array[Control] = []
 
 func _ready() -> void:
 	if has_node("/root/AudioManager"):
-		AudioManager.play_music("menu")
+		AudioManager.play_music("loop_start")
 	UiBackdrop.attach(self)
 	_build_ui()
 	_apply_responsive_layout()

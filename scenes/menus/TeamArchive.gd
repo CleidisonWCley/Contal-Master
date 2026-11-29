@@ -38,7 +38,7 @@ var _cards: Array[Dictionary] = []
 
 func _ready() -> void:
 	if has_node("/root/AudioManager"):
-		AudioManager.play_music("menu")
+		AudioManager.play_music("loop_start")
 	UiBackdrop.attach(self)
 	_build_ui()
 	_apply_layout()

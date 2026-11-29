@@ -7,6 +7,22 @@ const WARNING_ICON_PATH := Paths.ICON_DANGER
 const RESULT_SECONDS_BEFORE_CONTINUE := 0.25
 const ORBIT_SPARK_COUNT := 18
 const TENSION_SECONDS := 2.85
+## Fisica do giro (usada pelo _process E pelo som: uma fonte so, para nunca sair de sincronia).
+const SPIN_DECELERATION := 250.0       # graus/s^2 na fase rapida
+const TENSION_START_SPEED := 160.0     # graus/s: abaixo disso a roda entra na fase de tensao
+
+## V0.16.21 - SOM DA ROLETA SINCRONIZADO COM O GIRO (roleta.ogg: 14 s, textura plana, sem inicio/fim proprios).
+## O jogo desenha a envoltoria: INICIO sobe do silencio | MEIO volume cheio | FIM acompanha a desaceleracao da roda e chega
+## a ZERO exatamente quando ela para (fase rapida + TENSION_SECONDS). O tom desce junto: os tiques ficam mais espacados.
+## Cronometro (depende da velocidade sorteada): a roda para entre 8,3 s e 10,1 s; o arquivo (14 s) sempre cobre.
+## Para ajustar o gosto, mexa so nestas constantes.
+const ROULETTE_SFX_FADE_IN_SECONDS := 0.45   # inicio: tempo para subir do silencio ao volume cheio
+const ROULETTE_SFX_PLATEAU := 0.5            # meio: volume cheio ate a fase rapida passar da metade da desaceleracao (0..1)
+const ROULETTE_SFX_GAIN_TENSION := 0.45      # volume (linear) ao entrar na tensao; da em diante cai ate 0
+const ROULETTE_SFX_GAIN_CURVE := 1.0         # >1 = cai mais rapido no fim | <1 = segura o som ate mais perto da parada
+const ROULETTE_SFX_PITCH_START := 0.92       # tom no instante do giro (sobe a 1.0 junto com o fade-in)
+const ROULETTE_SFX_PITCH_SLOW := 0.85        # tom ao entrar na tensao
+const ROULETTE_SFX_PITCH_END := 0.62         # tom no instante em que a roda para
 
 const COLOR_PINK := Color(1.0, 0.02, 0.46, 1.0)
 const COLOR_BLUE := Color(0.02, 0.12, 0.82, 1.0)
@@ -38,6 +54,9 @@ var burst_particles: Array[Dictionary] = []
 
 var wheel_angle: float = 0.0
 var wheel_velocity: float = 0.0
+var spin_start_velocity: float = 0.0     # V0.16.21: velocidade sorteada no giro (base do cronometro do som)
+var spin_fast_seconds: float = 0.0       # V0.16.21: duracao da fase rapida deste giro
+var _spin_audio_active: bool = false
 var state: String = "ready"
 var tension_elapsed: float = 0.0
 var result_elapsed: float = 0.0
@@ -88,9 +107,13 @@ func _process(delta: float) -> void:
 		_update_particles(delta)
 	if state == "spinning":
 		wheel_angle = fposmod(wheel_angle + wheel_velocity * delta, 360.0)
-		wheel_velocity = move_toward(wheel_velocity, 0.0, 250.0 * delta)
+		wheel_velocity = move_toward(wheel_velocity, 0.0, SPIN_DECELERATION * delta)
 		_update_sector_label_positions()
-		if wheel_velocity <= 160.0:
+		if spin_start_velocity > TENSION_START_SPEED:
+			var fast_ratio: float = (wheel_velocity - TENSION_START_SPEED) / (spin_start_velocity - TENSION_START_SPEED)
+			var fast_time: float = (spin_start_velocity - wheel_velocity) / SPIN_DECELERATION
+			_update_spin_audio(false, fast_ratio, 0.0, fast_time)
+		if wheel_velocity <= TENSION_START_SPEED:
 			state = "tension"
 			tension_elapsed = 0.0
 			wheel_velocity = randf_range(64.0, 92.0)
@@ -101,6 +124,7 @@ func _process(delta: float) -> void:
 		var slow_factor: float = pow(1.0 - ratio, 2.25)
 		wheel_angle = fposmod(wheel_angle + wheel_velocity * slow_factor * delta, 360.0)
 		_update_sector_label_positions()
+		_update_spin_audio(true, 0.0, ratio, spin_fast_seconds + tension_elapsed)
 		if tension_elapsed >= TENSION_SECONDS:
 			wheel_velocity = 0.0
 			_resolve_spin()
@@ -229,11 +253,11 @@ func _prepare_practice_event(raw: Dictionary) -> Dictionary:
 	# V0.16.4: sem multiplicador por N giros (1 giro = pontos originais de bonus/penalidade).
 	return {
 		"id": str(raw.get("id", raw.get("name", ""))),
-		"name": str(raw.get("name", "Evento técnico")),
+		"name": str(raw.get("name", "Evento de revisão")),
 		"effect": effect,
 		"practice": practice_type,
-		"description": str(raw.get("description", "Uma decisão técnica afetou a jornada.")),
-		"learning": str(raw.get("learning", "Boas práticas reduzem riscos; péssimas práticas cobram seu preço.")),
+		"description": str(raw.get("description", "Uma decisão na revisão afetou a jornada.")),
+		"learning": str(raw.get("learning", "Boas práticas reduzem riscos; más práticas cobram seu preço.")),
 		"color": COLOR_GOOD if is_good else COLOR_BAD
 	}
 
@@ -241,39 +265,24 @@ func _build_practice_event_pool(_diff: String) -> Array[Dictionary]:
 	var bank_events: Array[Dictionary] = DynamicQuestionBank.get_roleta_events()
 	if bank_events.size() >= PRACTICE_TARGET_COUNT:
 		return bank_events
+	# Reserva de emergencia (so usada se o banco nao carregar): 16 eventos copiados de scripts/core/data/matriz_riscos.json.
 	var pool: Array[Dictionary] = [
-		{"name": "Backup atualizado", "practice": PRACTICE_GOOD, "strength": "high", "description": "A equipe manteve cópias de segurança antes de uma mudança importante.", "learning": "Backup reduz perdas, acelera recuperação e protege a continuidade do sistema."},
-		{"name": "Deploy validado", "practice": PRACTICE_GOOD, "strength": "high", "description": "A publicação passou por conferência antes de chegar ao usuário.", "learning": "Validar deploy evita falhas em produção e melhora a confiabilidade da entrega."},
-		{"name": "Código revisado", "practice": PRACTICE_GOOD, "strength": "low", "description": "Uma revisão encontrou problemas antes que eles virassem bugs reais.", "learning": "Code review melhora qualidade, compartilha conhecimento e reduz dívida técnica."},
-		{"name": "Testes passando", "practice": PRACTICE_GOOD, "strength": "high", "description": "Os testes confirmaram que a alteração não quebrou funções importantes.", "learning": "Testes automatizados e regressivos protegem o sistema contra efeitos colaterais."},
-		{"name": "Equipe alinhada", "practice": PRACTICE_GOOD, "strength": "low", "description": "A equipe combinou prioridades e evitou retrabalho durante a entrega.", "learning": "Comunicação clara fortalece colaboração e reduz conflitos de interpretação."},
-		{"name": "Tarefas divididas", "practice": PRACTICE_GOOD, "strength": "low", "description": "As responsabilidades foram distribuídas de forma equilibrada.", "learning": "Boa divisão de tarefas evita sobrecarga e melhora previsibilidade do projeto."},
-		{"name": "Documentação clara", "practice": PRACTICE_GOOD, "strength": "low", "description": "A documentação ajudou a equipe a entender o sistema sem adivinhação.", "learning": "Documentação preserva conhecimento e facilita manutenção futura."},
-		{"name": "Refatoração segura", "practice": PRACTICE_GOOD, "strength": "high", "description": "O código foi melhorado sem alterar o comportamento esperado.", "learning": "Refatorar com testes reduz dívida técnica sem criar regressões."},
-		{"name": "Liderança colaborativa", "practice": PRACTICE_GOOD, "strength": "high", "description": "A liderança ouviu a equipe, removeu bloqueios e organizou decisões.", "learning": "Boa liderança cria clareza, confiança e responsabilidade compartilhada."},
-		{"name": "Dados tratados", "practice": PRACTICE_GOOD, "strength": "low", "description": "A base foi limpa antes da análise e do relatório.", "learning": "Tratamento de dados evita conclusões erradas e melhora a qualidade da informação."},
-		{"name": "Senha protegida", "practice": PRACTICE_GOOD, "strength": "high", "description": "Credenciais foram protegidas e não entraram no repositório.", "learning": "Segurança começa com boas práticas de acesso, segredo e autenticação."},
-		{"name": "Commit descritivo", "practice": PRACTICE_GOOD, "strength": "low", "description": "O histórico do Git explicou claramente o que mudou.", "learning": "Commits claros ajudam revisão, auditoria e manutenção do projeto."},
-		{"name": "Monitoramento ativo", "practice": PRACTICE_GOOD, "strength": "high", "description": "Logs e métricas ajudaram a perceber o problema cedo.", "learning": "Observabilidade acelera diagnóstico e reduz tempo de indisponibilidade."},
-		{"name": "Arquitetura modular", "practice": PRACTICE_GOOD, "strength": "high", "description": "O sistema foi organizado em partes com responsabilidades claras.", "learning": "Boa estrutura de software facilita evolução, testes e manutenção."},
-		{"name": "POO coesa", "practice": PRACTICE_GOOD, "strength": "low", "description": "Classes e métodos ficaram com responsabilidades bem definidas.", "learning": "Coesão em POO reduz acoplamento desnecessário e melhora legibilidade."},
-		{"name": "Feedback registrado", "practice": PRACTICE_GOOD, "strength": "low", "description": "A equipe documentou feedbacks antes de alterar o produto.", "learning": "Registrar feedback evita ruído e ajuda a priorizar melhorias reais."},
-		{"name": "Deploy sem teste", "practice": PRACTICE_BAD, "strength": "high", "description": "O sistema foi publicado sem validação e um erro chegou ao usuário.", "learning": "Deploy sem teste aumenta risco de regressão, indisponibilidade e retrabalho."},
-		{"name": "Backup ausente", "practice": PRACTICE_BAD, "strength": "high", "description": "Uma falha apagou dados importantes sem plano de recuperação.", "learning": "Sem backup, incidentes simples podem virar perda crítica de informação."},
-		{"name": "Código duplicado", "practice": PRACTICE_BAD, "strength": "low", "description": "A mesma lógica apareceu em vários pontos do projeto.", "learning": "Duplicação aumenta custo de manutenção e chance de corrigir só uma parte do problema."},
-		{"name": "Senha exposta", "practice": PRACTICE_BAD, "strength": "high", "description": "Uma credencial apareceu em local indevido e virou risco de acesso.", "learning": "Credenciais expostas comprometem segurança e podem afetar todo o sistema."},
-		{"name": "Conflito ignorado", "practice": PRACTICE_BAD, "strength": "low", "description": "Um conflito de equipe foi empurrado para depois e gerou retrabalho.", "learning": "Conflitos ignorados pioram comunicação e afetam entregas técnicas."},
-		{"name": "Documentação vazia", "practice": PRACTICE_BAD, "strength": "low", "description": "A equipe não registrou decisões e ninguém entendeu a regra depois.", "learning": "Falta de documentação transforma manutenção em adivinhação."},
-		{"name": "Dados sem limpeza", "practice": PRACTICE_BAD, "strength": "high", "description": "A análise usou dados duplicados, nulos e inconsistentes.", "learning": "Ciência de dados exige limpeza, validação e contexto antes da conclusão."},
-		{"name": "Tarefa confusa", "practice": PRACTICE_BAD, "strength": "low", "description": "Ninguém sabia quem era responsável pela entrega.", "learning": "Tarefa mal definida causa atraso, sobrecarga e perda de qualidade."},
-		{"name": "Comunicação falhou", "practice": PRACTICE_BAD, "strength": "low", "description": "Uma decisão importante não chegou a todos da equipe.", "learning": "Comunicação falha cria desalinhamento e decisões técnicas contraditórias."},
-		{"name": "Bug crítico ignorado", "practice": PRACTICE_BAD, "strength": "high", "description": "Um problema grave foi deixado para depois e voltou maior.", "learning": "Ignorar bug crítico aumenta impacto, custo de correção e perda de confiança."},
-		{"name": "Servidor instável", "practice": PRACTICE_BAD, "strength": "high", "description": "O ambiente ficou indisponível por falta de monitoramento e prevenção.", "learning": "Estabilidade exige monitoramento, redundância e plano de contingência."},
-		{"name": "Commit confuso", "practice": PRACTICE_BAD, "strength": "low", "description": "O histórico não explicou o motivo da mudança.", "learning": "Commits confusos dificultam revisão, rollback e entendimento do projeto."},
-		{"name": "Pressa sem revisão", "practice": PRACTICE_BAD, "strength": "high", "description": "A equipe acelerou a entrega e pulou revisão técnica.", "learning": "Pressa sem revisão pode transformar pequenas falhas em problemas de produção."},
-		{"name": "Responsabilidade difusa", "practice": PRACTICE_BAD, "strength": "low", "description": "Todos achavam que outra pessoa resolveria a pendência.", "learning": "Boa liderança define responsáveis e evita tarefas invisíveis."},
-		{"name": "Classe gigante", "practice": PRACTICE_BAD, "strength": "low", "description": "Uma classe acumulou regras demais e ficou difícil de manter.", "learning": "Classes gigantes quebram coesão e dificultam testes, leitura e evolução."},
-		{"name": "Relatório enviesado", "practice": PRACTICE_BAD, "strength": "high", "description": "A análise ignorou viés e gerou uma conclusão enganosa.", "learning": "Dados precisam de contexto, ética e validação para orientar boas decisões."}
+		{"name": "Sigilo preservado", "practice": PRACTICE_GOOD, "strength": "high", "description": "O revisor recusou comentar a revisão com um colega curioso.", "learning": "O sigilo vale em qualquer fase e permanece depois da revisão."},
+		{"name": "Presente recusado", "practice": PRACTICE_GOOD, "strength": "low", "description": "Um cliente ofereceu um presente e o revisor recusou e documentou.", "learning": "Recusar e registrar evita a ameaça de interesse próprio."},
+		{"name": "Revisor independente", "practice": PRACTICE_GOOD, "strength": "high", "description": "A revisora declarou o vínculo familiar e deixou o trabalho.", "learning": "Declarar e se afastar trata a ameaça de familiaridade e protege a objetividade."},
+		{"name": "Equipe experiente", "practice": PRACTICE_GOOD, "strength": "low", "description": "A equipe foi montada com experiência compatível à complexidade.", "learning": "Experiência e recursos compatíveis são requisito da revisão."},
+		{"name": "Plano no prazo", "practice": PRACTICE_GOOD, "strength": "high", "description": "O revisado entregou o plano de ação dentro de 30 dias.", "learning": "Cumprir prazos evita impedimentos e nova revisão no ano seguinte."},
+		{"name": "Equipe supervisionada", "practice": PRACTICE_GOOD, "strength": "low", "description": "O líder revisou o trabalho dos analistas antes do relatório.", "learning": "Supervisão é responsabilidade do revisor ou do líder da equipe."},
+		{"name": "Amostra completa", "practice": PRACTICE_GOOD, "strength": "high", "description": "A amostra incluiu os clientes regulados por CVM, BCB, Susep e Previc.", "learning": "Clientes regulados entram obrigatoriamente na amostra."},
+		{"name": "Autorização obtida", "practice": PRACTICE_GOOD, "strength": "low", "description": "O revisado obteve a aprovação dos clientes selecionados.", "learning": "Sem aprovação do cliente, os papéis de trabalho não podem ser revistos."},
+		{"name": "Revisão recíproca", "practice": PRACTICE_BAD, "strength": "high", "description": "Duas firmas combinaram revisar uma à outra.", "learning": "Revisão recíproca é vedada e compromete a imparcialidade das duas."},
+		{"name": "Ação em cliente", "practice": PRACTICE_BAD, "strength": "low", "description": "O revisor analisou o cliente em que tem investimento.", "learning": "Pode haver o investimento, mas não a revisão desse cliente."},
+		{"name": "Cliente captado", "practice": PRACTICE_BAD, "strength": "high", "description": "O revisor ligou a um cliente da firma revisada para oferecer serviços.", "learning": "Usar informação da revisão em benefício próprio viola o sigilo."},
+		{"name": "Amizade ocultada", "practice": PRACTICE_BAD, "strength": "low", "description": "O revisor escondeu a amizade íntima com o sócio do revisado.", "learning": "Familiaridade reduz o ceticismo e deve ser declarada e tratada."},
+		{"name": "Fala em rede social", "practice": PRACTICE_BAD, "strength": "high", "description": "Um membro da equipe postou que achou falhas sérias em uma firma.", "learning": "Mesmo sem citar nome, divulgar o que se viu na revisão é vedado."},
+		{"name": "Autorrevisão", "practice": PRACTICE_BAD, "strength": "low", "description": "O revisor avaliou um trabalho em que já havia atuado.", "learning": "Revisar o próprio trabalho é ameaça de autorrevisão."},
+		{"name": "Pressão cedida", "practice": PRACTICE_BAD, "strength": "high", "description": "O revisor suavizou apontamentos após ameaça de perder indicações.", "learning": "Ceder à intimidação compromete a objetividade e a conclusão."},
+		{"name": "Equipe sem líder", "practice": PRACTICE_BAD, "strength": "low", "description": "O líder delegou tudo e não revisou o trabalho dos analistas.", "learning": "Falta de supervisão compromete a qualidade da revisão."}
 	]
 	return pool
 
@@ -461,71 +470,7 @@ func _create_sector_labels() -> void:
 		sector_labels.append(label)
 
 func _compact_event_name(value: String) -> String:
-	match value:
-		"Backup atualizado":
-			return "Backup\natualizado"
-		"Deploy validado":
-			return "Deploy\nvalidado"
-		"Código revisado":
-			return "Código\nrevisado"
-		"Testes passando":
-			return "Testes\npassando"
-		"Equipe alinhada":
-			return "Equipe\nalinhada"
-		"Tarefas divididas":
-			return "Tarefas\ndivididas"
-		"Documentação clara":
-			return "Doc.\nclara"
-		"Refatoração segura":
-			return "Refatoração\nsegura"
-		"Liderança colaborativa":
-			return "Liderança\ncolaborativa"
-		"Dados tratados":
-			return "Dados\ntratados"
-		"Senha protegida":
-			return "Senha\nprotegida"
-		"Commit descritivo":
-			return "Commit\ndescritivo"
-		"Monitoramento ativo":
-			return "Monitoramento\nativo"
-		"Arquitetura modular":
-			return "Arquitetura\nmodular"
-		"POO coesa":
-			return "POO\ncoesa"
-		"Feedback registrado":
-			return "Feedback\nregistrado"
-		"Deploy sem teste":
-			return "Deploy\nsem teste"
-		"Backup ausente":
-			return "Backup\nausente"
-		"Código duplicado":
-			return "Código\nduplicado"
-		"Senha exposta":
-			return "Senha\nexposta"
-		"Conflito ignorado":
-			return "Conflito\nignorado"
-		"Documentação vazia":
-			return "Doc.\nvazia"
-		"Dados sem limpeza":
-			return "Dados\nsem limpeza"
-		"Tarefa confusa":
-			return "Tarefa\nconfusa"
-		"Comunicação falhou":
-			return "Comunicação\nfalhou"
-		"Bug crítico ignorado":
-			return "Bug crítico\nignorado"
-		"Servidor instável":
-			return "Servidor\ninstável"
-		"Commit confuso":
-			return "Commit\nconfuso"
-		"Pressa sem revisão":
-			return "Pressa\nsem revisão"
-		"Responsabilidade difusa":
-			return "Respons.\ndifusa"
-		"Classe gigante":
-			return "Classe\ngigante"
-		"Relatório enviesado":
-			return "Relatório\nenviesado"
+	# Os nomes vem do banco (matriz_riscos.json); o Label do gomo quebra a linha sozinho (autowrap).
 	return value
 
 func _reorder_events_for_tension(source_events: Array[Dictionary]) -> Array[Dictionary]:
@@ -633,10 +578,52 @@ func _on_spin_pressed() -> void:
 	wheel_velocity = randf_range(1520.0, 1980.0)
 	spin_button.disabled = true
 	_set_status("Roleta girando... prepare-se para o impacto!")
+	spin_start_velocity = wheel_velocity
+	spin_fast_seconds = maxf(spin_start_velocity - TENSION_START_SPEED, 0.0) / SPIN_DECELERATION
+	_start_spin_audio()
+
+## Envoltoria do som da roleta. Devolve Vector2(volume linear 0..1, tom).
+## Fase rapida: fast_ratio vai de 1 (inicio) a 0 (entrada na tensao). Tensao: tension_ratio vai de 0 a 1 (roda parando).
+## spin_time = segundos desde o inicio do giro (so para o fade-in).
+static func roulette_sfx_envelope(in_tension: bool, fast_ratio: float, tension_ratio: float, spin_time: float) -> Vector2:
+	var body_gain: float
+	var pitch: float
+	if not in_tension:
+		var s: float = clampf(fast_ratio, 0.0, 1.0)
+		body_gain = lerpf(ROULETTE_SFX_GAIN_TENSION, 1.0, smoothstep(0.0, ROULETTE_SFX_PLATEAU, s))
+		pitch = lerpf(ROULETTE_SFX_PITCH_SLOW, 1.0, smoothstep(0.0, 0.7, s))
+	else:
+		var r: float = clampf(tension_ratio, 0.0, 1.0)
+		body_gain = ROULETTE_SFX_GAIN_TENSION * pow(1.0 - r, ROULETTE_SFX_GAIN_CURVE)
+		pitch = lerpf(ROULETTE_SFX_PITCH_SLOW, ROULETTE_SFX_PITCH_END, r)
+	var attack: float = smoothstep(0.0, 1.0, clampf(spin_time / ROULETTE_SFX_FADE_IN_SECONDS, 0.0, 1.0))
+	return Vector2(body_gain * attack, pitch * lerpf(ROULETTE_SFX_PITCH_START, 1.0, attack))
+
+func _start_spin_audio() -> void:
+	if not has_node("/root/AudioManager"):
+		return
+	var start_env: Vector2 = roulette_sfx_envelope(false, 1.0, 0.0, 0.0)
+	AudioManager.start_controlled_sfx("roleta", start_env.x, start_env.y)
+	_spin_audio_active = true
+
+func _update_spin_audio(in_tension: bool, fast_ratio: float, tension_ratio: float, spin_time: float) -> void:
+	if not _spin_audio_active:
+		return
+	var env: Vector2 = roulette_sfx_envelope(in_tension, fast_ratio, tension_ratio, spin_time)
+	AudioManager.set_controlled_sfx(env.x, env.y)
+
+func _stop_spin_audio(fade_seconds: float) -> void:
+	if not _spin_audio_active:
+		return
+	_spin_audio_active = false
 	if has_node("/root/AudioManager"):
-		AudioManager.play_sfx("roleta")
+		AudioManager.stop_controlled_sfx(fade_seconds)
+
+func _exit_tree() -> void:
+	_stop_spin_audio(0.2)   # saiu da cena (menu/pausa/fim) no meio do giro: o som nao fica para tras
 
 func _resolve_spin() -> void:
+	_stop_spin_audio(0.08)   # o ganho ja chegou a zero junto com a roda; isto so fecha o som sem estalo
 	state = "result"
 	result_elapsed = 0.0
 	var angle_per_sector: float = 360.0 / float(events.size())
@@ -680,8 +667,8 @@ func _get_result_learning(good_result: bool) -> String:
 	if dynamic_learning != "":
 		return dynamic_learning
 	if good_result:
-		return "boas práticas técnicas, liderança e comunicação reduzem riscos na jornada do projeto."
-	return "péssimas práticas técnicas e falhas de processo cobram pontos, tempo e qualidade."
+		return "boas práticas de independência, sigilo e comunicação reduzem riscos na revisão."
+	return "más práticas e falhas de processo cobram pontos, tempo e qualidade."
 
 func _spawn_result_particles(result_index: int, good_result: bool) -> void:
 	if not _animations_enabled():

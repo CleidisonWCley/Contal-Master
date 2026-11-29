@@ -8,51 +8,22 @@ const ICON_PATH := Paths.ICON_SUITCASE
 const FEEDBACK_SECONDS := 1.15
 const MALA_PARTICLE_COUNT := 14
 
-const SOLUTION_EXPLANATIONS := {
-	"Diagrama ER": "Diagrama ER representa entidades, atributos e relacionamentos de um domínio.",
-	"Scrum": "Scrum organiza o trabalho em ciclos curtos, com priorização e entregas incrementais.",
-	"Laço de repetição": "Laços executam instruções repetidamente enquanto uma condição for verdadeira.",
-	"SELECT": "SELECT é o comando usado para consultar registros em tabelas SQL.",
-	"Melhorar usabilidade": "Usabilidade reduz confusão e torna a interação mais clara para o usuário.",
-	"Autenticação multifator": "MFA adiciona uma segunda verificação além da senha, reduzindo acesso indevido.",
-	"Normalização": "Normalização organiza tabelas para reduzir repetição e inconsistência nos dados.",
-	"Gestão de mudanças": "Gestão de mudanças registra impactos quando requisitos mudam durante o projeto.",
-	"Monitorar e otimizar recursos": "Monitoramento identifica gargalos e orienta ajustes de desempenho.",
-	"Plano de testes": "Um plano de testes define verificações para reduzir defeitos antes da entrega.",
-	"Privacidade por projeto": "Privacidade por projeto considera proteção de dados desde a concepção do sistema.",
-	"Diagrama de arquitetura": "Diagrama de arquitetura mostra componentes e comunicação entre módulos.",
-	"Redundância": "Redundância mantém o serviço disponível mesmo se um componente falhar.",
-	"Analisar complexidade": "Análise de complexidade avalia custo de tempo e memória do algoritmo.",
-	"Autenticação e autorização": "Autenticação confirma identidade; autorização define o que pode ser acessado.",
-	"Acessibilidade": "Acessibilidade permite que pessoas com diferentes necessidades usem o produto.",
-	"Governança e indicadores": "Governança usa indicadores para alinhar TI aos objetivos da organização.",
-	"Gestão do conhecimento": "Gestão do conhecimento preserva decisões e aprendizados técnicos da equipe."
-}
-
+## Reserva de emergencia (so usada se o banco nao carregar): itens copiados de scripts/core/data/dilemas.json.
 const ALL_CHALLENGES := {
 	"facil": [
-		{"problema": "O aluno precisa representar entidades, atributos e relacionamentos de um sistema acadêmico.", "opcoes": ["Diagrama ER", "Gráfico de pizza", "Mapa mental"], "correta": "Diagrama ER"},
-		{"problema": "Uma turma precisa organizar tarefas curtas em ciclos de entrega.", "opcoes": ["Scrum", "Cascata sem revisão", "Improviso total"], "correta": "Scrum"},
-		{"problema": "Um algoritmo precisa repetir passos enquanto uma condição for verdadeira.", "opcoes": ["Laço de repetição", "Comentário", "Imagem PNG"], "correta": "Laço de repetição"},
-		{"problema": "Um sistema deve consultar registros de alunos em uma tabela.", "opcoes": ["SELECT", "DROP", "DELETE sem filtro"], "correta": "SELECT"},
-		{"problema": "Um usuário está confuso com muitos botões parecidos na tela.", "opcoes": ["Melhorar usabilidade", "Aumentar ruído visual", "Remover feedback"], "correta": "Melhorar usabilidade"},
-		{"problema": "Um projeto precisa proteger contas contra acesso indevido.", "opcoes": ["Autenticação multifator", "Senha compartilhada", "Desativar auditoria"], "correta": "Autenticação multifator"}
+		{"problema": "Carlos foi escalado para revisar a firma Horizonte e descobre que o irmão é sócio dela. O que fazer?", "opcoes": ["Declarar o vínculo e se afastar", "Conduzir a revisão normalmente", "Revisar só metade dos trabalhos"], "correta": "Declarar o vínculo e se afastar", "motivos_texto": {"Conduzir a revisão normalmente": "Revisar normalmente ignora a ameaça de familiaridade e a perda de imparcialidade.", "Revisar só metade dos trabalhos": "Dividir o trabalho não elimina o conflito, apenas o esconde."}, "explanation": "Parentesco próximo com sócio do revisado compromete a objetividade e é conflito de interesses: declarar e afastar-se.", "pratica": "Descobriu o parentesco? Declare o vínculo na hora e peça para sair da revisão."},
+		{"problema": "Durante a revisão, um cliente da firma Prisma oferece um presente caro à revisora Marina. O que ela faz?", "opcoes": ["Recusar e documentar", "Aceitar e agradecer", "Aceitar se for discreto"], "correta": "Recusar e documentar", "motivos_texto": {"Aceitar e agradecer": "Aceitar cria dívida de gratidão e compromete a independência.", "Aceitar se for discreto": "Discrição não afasta a ameaça; o problema é o vínculo, não a visibilidade."}, "explanation": "Presentes e favores ameaçam a imparcialidade (interesse próprio). A conduta é recusar e documentar o fato.", "pratica": "Recuse o presente e registre o ocorrido nos papéis de trabalho."},
+		{"problema": "Em um evento, um colega pergunta a João se ele achou falhas graves na firma que revisou. Qual a conduta?", "opcoes": ["Não comentar o caso", "Citar as falhas sem dar o nome", "Contar, pois a revisão acabou"], "correta": "Não comentar o caso", "motivos_texto": {"Citar as falhas sem dar o nome": "Mesmo sem nome, falhas e conclusões da revisão são informação confidencial.", "Contar, pois a revisão acabou": "A confidencialidade não termina com a conclusão da revisão."}, "explanation": "O dever de sigilo vale em qualquer fase e permanece depois do fim dos trabalhos, mesmo sem citar nomes.", "pratica": "Em eventos, a resposta padrão é: não comento revisões."}
 	],
 	"normal": [
-		{"problema": "Um banco de dados possui dados repetidos e inconsistentes em várias tabelas.", "opcoes": ["Normalização", "Duplicar mais campos", "Remover chaves"], "correta": "Normalização"},
-		{"problema": "O cliente muda requisitos durante o projeto e a equipe precisa controlar impactos.", "opcoes": ["Gestão de mudanças", "Ignorar o cliente", "Fazer sem registrar"], "correta": "Gestão de mudanças"},
-		{"problema": "Um sistema apresenta lentidão por excesso de processamento no servidor.", "opcoes": ["Monitorar e otimizar recursos", "Culpar o usuário", "Apagar logs"], "correta": "Monitorar e otimizar recursos"},
-		{"problema": "A equipe precisa garantir que o sistema funcione antes da entrega final.", "opcoes": ["Plano de testes", "Teste só em produção", "Excluir requisitos"], "correta": "Plano de testes"},
-		{"problema": "Dados pessoais serão coletados em um aplicativo acadêmico.", "opcoes": ["Privacidade por projeto", "Coletar tudo sem aviso", "Publicar dados crus"], "correta": "Privacidade por projeto"},
-		{"problema": "O projeto precisa explicar como módulos se comunicam.", "opcoes": ["Diagrama de arquitetura", "Lista de compras", "Print solto"], "correta": "Diagrama de arquitetura"}
+		{"problema": "A revisora Lia tem ações de uma empresa cliente da firma revisada. Como proceder?", "opcoes": ["Não revisar esse cliente", "Revisar normalmente", "Sair da revisão inteira"], "correta": "Não revisar esse cliente", "motivos_texto": {"Revisar normalmente": "Revisar o trabalho do cliente em que investe fere a independência.", "Sair da revisão inteira": "Não é preciso deixar toda a revisão; basta não atuar nesse cliente."}, "explanation": "Ter o investimento é permitido, mas ela não pode participar da revisão dos trabalhos desse cliente.", "pratica": "Declare o investimento e fique fora dos trabalhos daquele cliente."},
+		{"problema": "O sócio da firma revisada avisa: se apontarem muitas falhas, a firma do revisor perderá indicações. O que fazer?", "opcoes": ["Recusar a pressão e documentar", "Atenuar as falhas", "Omitir as falhas leves"], "correta": "Recusar a pressão e documentar", "motivos_texto": {"Atenuar as falhas": "Suavizar conclusões por medo de retaliação compromete a independência.", "Omitir as falhas leves": "Omitir apontamentos para agradar é abrir mão do julgamento profissional."}, "explanation": "É ameaça de intimidação: o revisor mantém a objetividade, não cede e documenta a situação.", "pratica": "Registre a tentativa de pressão e mantenha as conclusões apoiadas em evidências."},
+		{"problema": "Marina descobre que seu melhor amigo é sócio responsável pela firma revisada. O que fazer?", "opcoes": ["Declarar e se afastar", "Seguir sem avisar", "Seguir com mais rigor"], "correta": "Declarar e se afastar", "motivos_texto": {"Seguir sem avisar": "Ocultar o vínculo agrava a situação e impede o tratamento adequado.", "Seguir com mais rigor": "Rigor extra não elimina o conflito: a ameaça é a perda de imparcialidade."}, "explanation": "Amizade íntima é ameaça de familiaridade, que reduz o ceticismo e a objetividade. Avaliar, documentar e se afastar.", "pratica": "Amizade íntima com o responsável pela firma? Declare e peça substituição."}
 	],
 	"dificil": [
-		{"problema": "Uma aplicação precisa continuar disponível mesmo com falha em um servidor.", "opcoes": ["Redundância", "Servidor único", "Sem backup"], "correta": "Redundância"},
-		{"problema": "Um algoritmo está correto, mas demora demais com grande volume de dados.", "opcoes": ["Analisar complexidade", "Adicionar cores", "Trocar fonte"], "correta": "Analisar complexidade"},
-		{"problema": "Uma API precisa limitar acessos e proteger endpoints sensíveis.", "opcoes": ["Autenticação e autorização", "Liberar tudo", "Remover tokens"], "correta": "Autenticação e autorização"},
-		{"problema": "Um produto digital precisa ser usado por pessoas com deficiência visual.", "opcoes": ["Acessibilidade", "Texto minúsculo", "Contraste baixo"], "correta": "Acessibilidade"},
-		{"problema": "A organização quer saber se a TI gera valor para suas metas.", "opcoes": ["Governança e indicadores", "Comprar hardware aleatório", "Ignorar métricas"], "correta": "Governança e indicadores"},
-		{"problema": "A equipe precisa preservar conhecimento técnico mesmo com saída de membros.", "opcoes": ["Gestão do conhecimento", "Guardar tudo na memória", "Não documentar"], "correta": "Gestão do conhecimento"}
+		{"problema": "A firma A revisou a B. Agora, B é indicada para revisar A. O que fazer?", "opcoes": ["Vedar e escolher outro revisor", "Aceitar após alguns anos", "Aceitar com aval do cliente"], "correta": "Vedar e escolher outro revisor", "motivos_texto": {"Aceitar após alguns anos": "O intervalo de tempo não afasta a vedação.", "Aceitar com aval do cliente": "Aval de cliente não autoriza o que a norma veda."}, "explanation": "Revisões recíprocas são vedadas, não importa o intervalo entre elas. O revisado deve indicar outro revisor.", "pratica": "Percebeu a reciprocidade? O revisado deve indicar outro revisor."},
+		{"problema": "O revisado se recusa a dar informações e a participar das entrevistas. Qual o efeito no relatório?", "opcoes": ["Relatório com limitação de escopo", "Relatório adequado", "O revisor faz o plano de ação"], "correta": "Relatório com limitação de escopo", "motivos_texto": {"Relatório adequado": "Sem evidências suficientes, não se conclui que o sistema é adequado.", "O revisor faz o plano de ação": "O plano de ação é sempre do revisado, nunca do revisor."}, "explanation": "A recusa limita o trabalho a ponto de o revisor não concluir: cabe o relatório com limitação de escopo.", "pratica": "Registre cada recusa do revisado: são elas que sustentam a limitação de escopo."},
+		{"problema": "O revisor Paulo participou, no passado, da auditoria de um cliente agora incluído na amostra. O que fazer?", "opcoes": ["Não revisar esse trabalho", "Revisar normalmente", "Revisar e não documentar"], "correta": "Não revisar esse trabalho", "motivos_texto": {"Revisar normalmente": "Autorrevisão compromete a objetividade da conclusão.", "Revisar e não documentar": "Deixar de documentar piora: conflitos devem ser registrados e tratados."}, "explanation": "Ele estaria revisando trabalho do qual participou (autorrevisão); sem tratamento adequado, não deve revisá-lo.", "pratica": "Participou do trabalho no passado? Declare e deixe-o para outro membro da equipe."}
 	]
 }
 
@@ -582,7 +553,7 @@ func _clean_feedback_explanation(answer_text: String, explanation_text: String) 
 	return explanation
 
 func _get_solution_explanation(correct_text: String) -> String:
-	return str(SOLUTION_EXPLANATIONS.get(correct_text, "%s é a solução que melhor atende ao problema apresentado." % correct_text))
+	return "%s é a conduta que melhor atende ao cenário apresentado." % correct_text
 
 func _show_finish() -> void:
 	input_locked = true

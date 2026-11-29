@@ -863,7 +863,7 @@ func _complete_acceleration_start() -> void:
 	traffic.next_spawn_time = traffic._first_spawn_delay()
 	traffic._reset_traffic_wave_distribution()
 	_update_drive_timer_label()
-	status_label.text = "Bionix em velocidade de rota. Desvie até a decisão técnica."
+	status_label.text = "Bionix em velocidade de rota. Desvie até a decisão ética."
 	engineaudio._start_engine_loop_audio()
 
 func _is_tutorial_state() -> bool:
@@ -1020,7 +1020,7 @@ func _enter_decision_phase() -> void:
 	_apply_choice_arrow(option_a_button, false)
 	_apply_choice_arrow(option_b_button, true)
 	status_label.text = "Escolha a rota: clique à esquerda para A ou à direita para B."
-	question_label.text = str(q.get("pergunta", "Escolha o melhor caminho técnico."))
+	question_label.text = str(q.get("pergunta", "Escolha o melhor caminho."))
 	_set_car_sprite("reto")
 	_layout_car(false)
 	_schedule_decision_layout()
@@ -1134,13 +1134,13 @@ func _show_finish(is_failure: bool = false) -> void:
 	_clear_obstacles()
 	var rating: String = "Rota concluída com estabilidade."
 	if correct_count >= 6 and integrity >= 80.0:
-		rating = "Rota perfeita! Você dominou a estrada e as decisões técnicas."
+		rating = "Rota perfeita! Você dominou a estrada e as decisões éticas."
 	elif correct_count >= 4:
 		rating = "Boa jornada! Algumas colisões não impediram a conclusão da rota."
 	elif correct_count >= 2:
 		rating = "Rota concluída com falhas. Revise os conceitos e tente novamente."
 	else:
-		rating = "Rota crítica. O treino ajudará a reconhecer os melhores caminhos técnicos."
+		rating = "Rota crítica. O treino ajudará a reconhecer os melhores caminhos éticos."
 	finish_body_label.text = "Acertos: %s/%s\nColisões: %s\nIntegridade final: %s%%\nPontos do minigame: %s\n\n%s" % [correct_count, total_rounds, collisions, int(round(integrity)), local_points, rating]
 	if has_node("/root/AchievementManager") and not is_failure and difficulty == "dificil" and collisions <= 0:
 		AchievementManager.unlock("piloto_imbativel")
@@ -1644,7 +1644,7 @@ func _update_hud() -> void:
 		damage_hud.queue_redraw()
 	if question_panel != null and question_panel.visible and state == DLConfig.STATE_DECISION:
 		var q: Dictionary = _current_question()
-		question_label.text = str(q.get("pergunta", "Escolha o caminho técnico correto."))
+		question_label.text = str(q.get("pergunta", "Escolha o caminho correto."))
 
 func _current_question() -> Dictionary:
 	if round_index >= 0 and round_index < questions.size() and questions[round_index] is Dictionary:
@@ -1659,7 +1659,7 @@ func _clean_feedback(answer_text: String, explanation_text: String) -> String:
 	var answer := answer_text.strip_edges()
 	var explanation := explanation_text.strip_edges()
 	if explanation == "" or explanation.to_lower() == answer.to_lower():
-		return "%s é a decisão técnica mais adequada para a situação." % answer
+		return "%s é a decisão mais adequada para a situação." % answer
 	return explanation
 
 func _choice_score_delta(is_correct: bool) -> int:

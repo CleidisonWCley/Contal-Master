@@ -26,7 +26,7 @@ var _side_by_side: bool = true
 
 func _ready() -> void:
 	if has_node("/root/AudioManager"):
-		AudioManager.play_music("menu")
+		AudioManager.play_music("loop_start")
 	UiBackdrop.attach(self)
 	_selected = GameManager.profile_selected_character
 	if not LoreManager.CHARACTER_ORDER.has(_selected):

@@ -9,51 +9,22 @@ const THREAT_ICON_PATH := Paths.ICON_DANGER
 const FEEDBACK_SECONDS := 0.72
 const ROAD_LINE_COUNT := 25
 
-const ACTION_EXPLANATIONS := {
-	"Verificar backup/autosave": "Backup e autosave podem recuperar versões recentes antes de refazer o trabalho.",
-	"Revisar filtros e dados": "Filtros incorretos ou dados ausentes são causas comuns de consultas sem retorno.",
-	"Melhorar navegação": "Uma navegação clara ajuda o usuário a entender como voltar e seguir fluxos.",
-	"Revisar condição do laço": "Laços infinitos costumam ocorrer quando a condição de parada está errada.",
-	"Organizar backlog e responsáveis": "Backlog e responsáveis deixam o trabalho visível e reduzem atrasos.",
-	"Reportar phishing": "Phishing deve ser reportado para bloquear a ameaça e orientar usuários.",
-	"Analisar gargalo e escalar": "Análise de gargalo identifica o recurso saturado antes de escalar a solução.",
-	"Aplicar testes de regressão": "Testes de regressão verificam se mudanças quebraram funções existentes.",
-	"Revisar consentimento e privacidade": "Dados pessoais exigem finalidade clara, consentimento e proteção adequada.",
-	"Revisar modelo e constraints": "Modelo correto e constraints reduzem duplicidade e inconsistência no banco.",
-	"Exigir autenticação e autorização": "APIs sensíveis precisam identificar usuários e limitar permissões.",
-	"Validar prioridade com stakeholders": "Stakeholders ajudam a confirmar valor, urgência e impacto dos requisitos.",
-	"Acionar plano de contingência": "Contingência define como manter ou recuperar o serviço em crise.",
-	"Analisar complexidade e estrutura": "Complexidade e estrutura de dados influenciam diretamente uso de memória.",
-	"Bloquear conta e investigar": "Bloquear a conta reduz dano imediato e a investigação identifica a origem.",
-	"Revisar escalabilidade": "Escalabilidade prepara a arquitetura para crescer com mais usuários.",
-	"Aplicar critérios de acessibilidade": "Critérios de acessibilidade reduzem barreiras para diferentes perfis de usuário.",
-	"Avaliar ética, viés e impacto": "IA deve considerar riscos de viés, transparência e efeitos sociais."
-}
-
+## Reserva de emergencia (so usada se o banco nao carregar): itens copiados de scripts/core/data/quiz_auditoria.json (versao rapida).
 const ALL_INCIDENTS := {
 	"facil": [
-		{"descricao": "Um aluno esqueceu de salvar o trabalho antes de fechar o editor.", "opcoes": ["Verificar backup/autosave", "Começar do zero sem procurar"], "correta": "Verificar backup/autosave"},
-		{"descricao": "A consulta SQL não retorna nenhum aluno cadastrado.", "opcoes": ["Revisar filtros e dados", "Apagar a tabela"], "correta": "Revisar filtros e dados"},
-		{"descricao": "Um usuário não entende como voltar no aplicativo.", "opcoes": ["Melhorar navegação", "Culpar o usuário"], "correta": "Melhorar navegação"},
-		{"descricao": "Um algoritmo entrou em repetição sem parar.", "opcoes": ["Revisar condição do laço", "Aumentar o volume"], "correta": "Revisar condição do laço"},
-		{"descricao": "A equipe perdeu o prazo por falta de divisão de tarefas.", "opcoes": ["Organizar backlog e responsáveis", "Trabalhar no escuro"], "correta": "Organizar backlog e responsáveis"},
-		{"descricao": "Um e-mail suspeito pede senha institucional.", "opcoes": ["Reportar phishing", "Enviar a senha"], "correta": "Reportar phishing"}
+		{"descricao": "Quem seleciona o revisor?", "opcoes": ["Auditor-revisado", "CRE", "CVM"], "correta": "Auditor-revisado", "explanation": "Cabe ao revisado escolher o revisor, observando porte e experiência no mínimo equivalentes. O CRE administra o programa, mas não escolhe.", "pratica": "Antes de indicar o revisor, confira porte, experiência e impedimentos (item 26)."},
+		{"descricao": "Quem elabora o plano de ação?", "opcoes": ["Auditor-revisado", "Auditor-revisor", "CRE"], "correta": "Auditor-revisado", "explanation": "O plano de ação descreve como o revisado corrigirá as fragilidades apontadas. O revisor apenas o recebe e encaminha ao CRE.", "pratica": "Monte o plano com responsável e data para cada fragilidade, dentro do prazo."},
+		{"descricao": "Quem encaminha o plano ao CRE?", "opcoes": ["Auditor-revisor", "Auditor-revisado", "Cliente"], "correta": "Auditor-revisor", "explanation": "O revisado entrega o plano ao revisor, e é o revisor que faz o encaminhamento ao CRE, junto do relatório e da carta.", "pratica": "Confira se relatório, carta e plano seguem juntos ao CRE."}
 	],
 	"normal": [
-		{"descricao": "O sistema ficou lento após muitos acessos simultâneos.", "opcoes": ["Analisar gargalo e escalar", "Reiniciar sem investigar"], "correta": "Analisar gargalo e escalar"},
-		{"descricao": "Uma alteração quebrou uma função que antes funcionava.", "opcoes": ["Aplicar testes de regressão", "Ignorar usuários afetados"], "correta": "Aplicar testes de regressão"},
-		{"descricao": "Dados pessoais foram coletados sem explicar finalidade.", "opcoes": ["Revisar consentimento e privacidade", "Publicar tudo"], "correta": "Revisar consentimento e privacidade"},
-		{"descricao": "O banco apresenta registros duplicados e relatórios inconsistentes.", "opcoes": ["Revisar modelo e constraints", "Duplicar a planilha"], "correta": "Revisar modelo e constraints"},
-		{"descricao": "A API está aceitando requisições sem autenticação.", "opcoes": ["Exigir autenticação e autorização", "Deixar aberto"], "correta": "Exigir autenticação e autorização"},
-		{"descricao": "A equipe não sabe qual requisito tem prioridade.", "opcoes": ["Validar prioridade com stakeholders", "Escolher no chute"], "correta": "Validar prioridade com stakeholders"}
+		{"descricao": "Sistema bem cumprido: relatório?", "opcoes": ["Sistema adequado", "Inadequado", "Limitação"], "correta": "Sistema adequado", "explanation": "Quando o revisor conclui que o sistema de controle de qualidade foi adequadamente projetado e está sendo plenamente cumprido, emite o relatório de sistema adequado.", "pratica": "Só conclua 'adequado' com evidência de que o sistema foi bem projetado E está sendo cumprido."},
+		{"descricao": "Políticas fora das normas: relatório?", "opcoes": ["Sistema inadequado", "Adequado", "Com deficiências"], "correta": "Sistema inadequado", "explanation": "Políticas ou procedimentos em desconformidade com as normas, ou seu descumprimento, levam ao relatório de sistema inadequado.", "pratica": "Compare as políticas do revisado com as NBC: desconformidade ou descumprimento aponta para 'inadequado'."},
+		{"descricao": "Revisor não consegue concluir?", "opcoes": ["Limitação de escopo", "Adequado", "Inadequado"], "correta": "Limitação de escopo", "explanation": "É o relatório com limitação de escopo ao trabalho do revisor: faltam condições de concluir sobre a revisão.", "pratica": "Registre cada limitação que impediu o trabalho: ela sustenta o relatório."}
 	],
 	"dificil": [
-		{"descricao": "Um serviço crítico caiu durante a apresentação final.", "opcoes": ["Acionar plano de contingência", "Apagar evidências"], "correta": "Acionar plano de contingência"},
-		{"descricao": "Um algoritmo consome memória demais com entradas grandes.", "opcoes": ["Analisar complexidade e estrutura", "Adicionar mais botões"], "correta": "Analisar complexidade e estrutura"},
-		{"descricao": "Logs indicam tentativa de acesso indevido em conta administrativa.", "opcoes": ["Bloquear conta e investigar", "Compartilhar senha nova"], "correta": "Bloquear conta e investigar"},
-		{"descricao": "A arquitetura atual não suporta crescimento de usuários.", "opcoes": ["Revisar escalabilidade", "Ignorar até travar"], "correta": "Revisar escalabilidade"},
-		{"descricao": "Uma decisão técnica pode excluir usuários com deficiência.", "opcoes": ["Aplicar critérios de acessibilidade", "Manter barreiras"], "correta": "Aplicar critérios de acessibilidade"},
-		{"descricao": "A organização quer adotar IA sem avaliar riscos sociais.", "opcoes": ["Avaliar ética, viés e impacto", "Automatizar sem análise"], "correta": "Avaliar ética, viés e impacto"}
+		{"descricao": "Qual relatório impede ser revisor?", "opcoes": ["Sistema inadequado", "Com deficiências", "Adequado"], "correta": "Sistema inadequado", "explanation": "Só os relatórios das alíneas (c) e (d) do item 38 impedem. O relatório com deficiências, sozinho, não é impedimento.", "pratica": "Antes de aceitar ser revisor, confira o resultado da sua última revisão."},
+		{"descricao": "Auditoria recente exigida: quantos anos?", "opcoes": ["2 anos", "3 anos", "5 anos"], "correta": "2 anos", "explanation": "O impedimento vale quando não houve nenhum trabalho de auditoria nos dois anos anteriores ao da revisão pretendida.", "pratica": "Mantenha o registro das auditorias dos últimos 2 anos para comprovar experiência recente."},
+		{"descricao": "Nunca foi revisado: pode revisar?", "opcoes": ["Não pode", "Pode", "Só com aval"], "correta": "Não pode", "explanation": "Não ter sido submetido à primeira revisão pelos pares é hipótese de impedimento para atuar como revisor.", "pratica": "Primeiro seja revisado; só depois aceite atuar como revisor."}
 	]
 }
 
@@ -672,7 +643,7 @@ func _clean_feedback_explanation(answer_text: String, explanation_text: String) 
 	return explanation
 
 func _get_action_explanation(correct_text: String) -> String:
-	return str(ACTION_EXPLANATIONS.get(correct_text, "%s é a ação mais segura para reduzir o risco apresentado." % correct_text))
+	return "%s é a ação mais segura para reduzir o risco apresentado." % correct_text
 
 func _show_finish() -> void:
 	input_locked = true

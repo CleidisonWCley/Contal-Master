@@ -8,7 +8,7 @@ extends Control
 ## V0.12:
 ##  - titulo centralizado no TOPO da tela (antes ficava no meio) e por mais tempo (TITLE_SECONDS), para dar tempo de ler;
 ##  - removidos a "bola" pulsante no fundo e o tremor (escala do titulo, rotacao do icone): so o cenario, o titulo
-##    e as particulas novas (TransitionFX: sem letras de TI);
+##    e as particulas novas (TransitionFX);
 ##  - o som de fundo da transicao e a MUSICA do proprio minigame (AudioManager.PHASE_MUSIC), que segue sem corte
 ##    quando o minigame comeca;
 ##  - a novel usa os sprites "_3" inteiros, fundo desfocado e caixa de dialogo so com nome + fala.

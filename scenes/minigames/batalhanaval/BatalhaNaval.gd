@@ -12,27 +12,20 @@ const BOARD_PADDING: int = 12
 const WATER_PARTICLE_COUNT: int = 42
 const FEEDBACK_SECONDS: float = 1.15
 
+## Reserva de emergencia (so usada se o banco nao carregar): itens copiados de scripts/core/data/matriz_riscos.json.
 const THREAT_BANK: Array[Dictionary] = [
-	{"ameaca": "Loop Infinito", "controle": "Revisar condição de parada"},
-	{"ameaca": "SQL Sem WHERE", "controle": "Validar filtros da consulta"},
-	{"ameaca": "Sem Chave Primária", "controle": "Definir identificador único"},
-	{"ameaca": "Requisito Ambíguo", "controle": "Refinar com o usuário"},
-	{"ameaca": "Tela Confusa", "controle": "Teste de usabilidade"},
-	{"ameaca": "Senha Fraca", "controle": "MFA e política de senhas"},
-	{"ameaca": "Backup Ausente", "controle": "Plano de backup e restauração"},
-	{"ameaca": "Rede Instável", "controle": "Diagnóstico de infraestrutura"},
-	{"ameaca": "Sem Logs", "controle": "Registrar eventos críticos"},
-	{"ameaca": "Deploy Sem Teste", "controle": "Pipeline de validação"},
-	{"ameaca": "Dados Duplicados", "controle": "Normalização e constraints"},
-	{"ameaca": "API Exposta", "controle": "Autenticação e gateway"},
-	{"ameaca": "Escopo Crescente", "controle": "Gestão de mudanças"},
-	{"ameaca": "Falha de Acessibilidade", "controle": "Critérios WCAG"},
-	{"ameaca": "CPU Saturada", "controle": "Monitoramento de recursos"},
-	{"ameaca": "Código Repetido", "controle": "Refatoração"},
-	{"ameaca": "Phishing", "controle": "Conscientização e filtros"},
-	{"ameaca": "Sem Documentação", "controle": "Documentar decisões"},
-	{"ameaca": "Permissão Excessiva", "controle": "Princípio do menor privilégio"},
-	{"ameaca": "Impacto Ignorado", "controle": "Avaliar ética e sociedade"}
+	{"ameaca": "Revisão recíproca", "controle": "Indicar outro revisor", "explanation": "Revisão recíproca é vedada: o revisor não pode ter sido revisado pelo atual revisado, sem limite de tempo. Consequência: Vedação da norma; revisão não pode seguir."},
+	{"ameaca": "Divulgar falhas a terceiros", "controle": "Manter o sigilo", "explanation": "Membros do CRE e das equipes não divulgam informações obtidas na revisão, em nenhuma fase do trabalho. Consequência: Infração disciplinar e quebra de sigilo."},
+	{"ameaca": "Cliente captado pela revisão", "controle": "Não usar a informação", "explanation": "Informação da revisão não serve para conquistar clientes; isso é benefício próprio e viola o sigilo. Consequência: Uso indevido de informação confidencial."},
+	{"ameaca": "Presente de cliente", "controle": "Recusar e documentar", "explanation": "Presentes e favores comprometem a imparcialidade. Recusa-se e registra-se o fato. Consequência: Ameaça de interesse próprio."},
+	{"ameaca": "Ação em cliente do revisado", "controle": "Não revisar esse cliente", "explanation": "O membro pode ter o investimento, mas não pode revisar o trabalho do cliente em que investe. Consequência: Independência prejudicada nesse trabalho."},
+	{"ameaca": "Revisar trabalho próprio", "controle": "Afastar do trabalho", "explanation": "Quem participou do trabalho não deve revisá-lo sem tratamento adequado. Consequência: Ameaça de autorrevisão."},
+	{"ameaca": "Cliente exclui a amostra", "controle": "Avaliar e documentar razões", "explanation": "Havendo restrição justificável, a equipe avalia e documenta as razões; se discordar, avalia o efeito no relatório. Consequência: Efeito possível no relatório."},
+	{"ameaca": "Cliente regulado fora da amostra", "controle": "Incluir clientes regulados", "explanation": "A amostra inclui, obrigatoriamente, entidades reguladas por CVM, BCB, Susep e Previc, se houver. Consequência: Amostra incompleta."},
+	{"ameaca": "Revisor com relatório inadequado", "controle": "Escolher outro revisor", "explanation": "Último relatório de revisão inadequado, ou com limitação, é hipótese de impedimento do revisor. Consequência: Revisor impedido de atuar."},
+	{"ameaca": "Revisor sem auditoria em 2 anos", "controle": "Exigir auditoria recente", "explanation": "Sem nenhum trabalho de auditoria nos dois anos anteriores, o auditor não pode revisar. Consequência: Revisor impedido de atuar."},
+	{"ameaca": "Registro suspenso na CVM", "controle": "Verificar registros ativos", "explanation": "Registro suspenso ou cancelado pela CVM ou CRC impede a atuação como revisor. Consequência: Revisor impedido de atuar."},
+	{"ameaca": "Revisor nunca revisado", "controle": "Exigir 1ª revisão feita", "explanation": "Não ter passado pela primeira revisão pelos pares impede atuar como revisor. Consequência: Revisor impedido de atuar."}
 ]
 
 var threats_by_index: Dictionary = {}

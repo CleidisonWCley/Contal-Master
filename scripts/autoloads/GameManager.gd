@@ -21,6 +21,10 @@ const STAGE_DEBRIEF_SCENE := Paths.SCENE_STAGE_DEBRIEF
 const TEAM_ARCHIVE_SCENE := Paths.SCENE_TEAM_ARCHIVE
 ## V0.15: false = volta ao fluxo antigo (minigame -> proxima transicao, sem conversa). Util para testar/comparar.
 const DEBRIEF_ENABLED := true
+## V0.16.21: a musica do minigame SEGUE durante a novel de depois do minigame (debrief) e SAI aos poucos (fade-out)
+## quando a novel termina (ou e pulada), na campanha e no modo livre. A proxima musica (transicao, menu ou final) entra
+## com fade-in. 0 = nao faz fade aqui (a musica segue ate a proxima assumir, ja com troca suave).
+const NOVEL_END_MUSIC_FADE_SECONDS := 1.4
 
 const PHASES := [
 	{
@@ -200,7 +204,7 @@ func open_free_menu() -> void:
 	current_mode = GameMode.FREE
 	current_phase_key = ""
 	if has_node("/root/AudioManager"):
-		AudioManager.play_music("menu")
+		AudioManager.play_music("loop_start")   # V0.16.22: modo livre usa a loop_start (como a MenuMinigames)
 	_change_scene(FREE_MENU_SCENE)
 
 func start_campaign() -> void:
@@ -240,6 +244,8 @@ func complete_current_stage(points: int) -> void:
 	if not _stage_open:
 		return
 	_stage_open = false
+	if has_node("/root/AudioManager"):
+		AudioManager.stop_controlled_sfx(0.2)   # nenhum som de minigame (ex.: roleta) atravessa a troca de cena
 	# V0.14.3: cobre a tela e para a fase ANTES do trabalho pesado (salvar, trocar de cena, carregar). O navegador
 	# ganha 2 quadros para mostrar o clique, em vez de congelar com o botao "pressionado" na tela.
 	await _begin_stage_exit()
@@ -325,6 +331,10 @@ func _open_debrief(phase_key: String, mode_name: String, report: Dictionary) -> 
 
 ## A StageDebrief chama isto quando termina (ou o jogador pula). Faz o que o fluxo antigo fazia direto no fim do minigame.
 func after_debrief() -> void:
+	# Fim da novel (ou sem novel): so agora a musica do minigame sai. Os destinos abaixo ja pedem a proxima musica;
+	# como o fade-out esta em andamento, ela entra assim que este terminar, sem corte.
+	if NOVEL_END_MUSIC_FADE_SECONDS > 0.0 and has_node("/root/AudioManager"):
+		AudioManager.fade_out_music(NOVEL_END_MUSIC_FADE_SECONDS)
 	var action: String = _after_debrief_action
 	_after_debrief_action = ""
 	debrief_plan = {}
@@ -427,10 +437,9 @@ func _open_stage_transition() -> void:
 	if campaign_index < PHASES.size():
 		current_phase_key = str(PHASES[campaign_index].get("key", ""))
 		# V0.14.3 (web): nao carrega a musica "loop_start" aqui. Ela era trocada logo em seguida pela musica da fase
-		# (StageTransition) e custava um load() + decodificacao de ~2,8 MB no quadro do clique. Na web a musica
-		# anterior segue ate a transicao assumir; fora da web o comportamento e o de sempre.
-		if not WebLite.is_web() and has_node("/root/AudioManager"):
-			AudioManager.play_music("loop_start")
+		# (StageTransition) e custava um load() + decodificacao de ~2,8 MB no quadro do clique.
+		# V0.16.21: vale para todas as plataformas. Com fades, a "loop_start" apareceria e sumiria em ~1 s (um pulso de
+		# musica generica antes da musica da fase). A musica anterior sai (fade-out) e a StageTransition assume com fade-in.
 		_change_scene(STAGE_TRANSITION_SCENE, _warm_for_transition(current_phase_key))
 	else:
 		current_phase_key = "final"

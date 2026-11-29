@@ -71,7 +71,7 @@ func subtract_points(amount: int, clamp_zero: bool = false) -> void:
 	set_score(new_value)
 
 func set_score(value: int) -> void:
-	# Mantém fidelidade com o Pygame: erros podem deixar a pontuação negativa.
+	# Erros podem deixar a pontuação negativa (regra original do jogo).
 	_score = value
 	score_changed.emit(_score)
 

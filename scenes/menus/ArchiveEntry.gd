@@ -20,7 +20,7 @@ var _back_button: Button
 
 func _ready() -> void:
 	if has_node("/root/AudioManager"):
-		AudioManager.play_music("menu")
+		AudioManager.play_music("loop_start")
 	var parts: PackedStringArray = GameManager.archive_entry.split(":")
 	entry_kind = parts[0] if parts.size() > 0 else "char"
 	entry_id = parts[1] if parts.size() > 1 else ""

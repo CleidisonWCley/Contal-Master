@@ -1023,7 +1023,7 @@ func _on_hint_button_pressed() -> void:
 	_update_word_display()
 	_animate_reveal(letter)
 	_after_reveal()
-	# V0.16.18: sem layout_fit.schedule() aqui - o espaco da pista ja esta reservado desde o inicio da rodada,
+	# layout_fit.schedule() aqui - o espaco da pista ja esta reservado desde o inicio da rodada,
 	# entao usar a dica nao muda a altura e nao deve disparar nova medicao (que fazia o nivel oscilar 0 <-> 1).
 	if _is_word_solved():
 		await get_tree().create_timer(0.8, false).timeout

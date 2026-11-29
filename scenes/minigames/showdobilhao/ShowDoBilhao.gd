@@ -8,119 +8,84 @@ const ICON_PATH := Paths.ICON_MONEY
 const FEEDBACK_SECONDS := 2.5
 const MONEY_PARTICLE_COUNT := 26
 
+## Reserva de emergencia (so usada se o banco nao carregar): itens copiados de scripts/core/data/quiz_auditoria.json.
 const ALL_QUESTIONS := {
 	"facil": [
 		{
-			"pergunta": "Qual estrutura de dados segue o princípio LIFO, em que o último elemento a entrar é o primeiro a sair?",
-			"opcoes": {"A": "Fila", "B": "Pilha", "C": "Tabela", "D": "Grafo"},
+			"pergunta": "Quem é responsável por selecionar o auditor-revisor?",
+			"opcoes": {"A": "O CRE", "B": "O auditor-revisado", "C": "A CVM", "D": "O cliente selecionado"},
 			"resposta": "B",
-			"motivos": {"B": "Pilha usa o princípio Last In, First Out: o último item inserido é o primeiro removido."}
+			"motivos": {"B": "Cabe ao revisado escolher o revisor, observando porte e experiência no mínimo equivalentes. O CRE administra o programa, mas não escolhe.", "A": "O CRE administra o programa e aprova relatórios, mas não escolhe o revisor.", "C": "A CVM é reguladora e só observa o CRE; não indica revisor.", "D": "O cliente selecionado não participa da escolha do revisor."},
+			"pratica": "Antes de indicar o revisor, confira porte, experiência e impedimentos (item 26).",
+			"topic": "Escolha do revisor"
 		},
 		{
-			"pergunta": "Qual comando SQL é usado para consultar dados em uma tabela?",
-			"opcoes": {"A": "SELECT", "B": "DELETE", "C": "DROP", "D": "CREATE"},
-			"resposta": "A",
-			"motivos": {"A": "SELECT recupera registros de uma ou mais tabelas em um banco de dados."}
+			"pergunta": "Após receber a carta de recomendações, quem elabora o plano de ação?",
+			"opcoes": {"A": "O auditor-revisor", "B": "O CRE", "C": "O cliente selecionado", "D": "O auditor-revisado"},
+			"resposta": "D",
+			"motivos": {"D": "O plano de ação descreve como o revisado corrigirá as fragilidades apontadas. O revisor apenas o recebe e encaminha ao CRE.", "A": "O revisor emite a carta e recebe o plano; quem corrige é o revisado.", "B": "O CRE analisa o plano, mas não o redige.", "C": "O cliente selecionado não responde pelo plano de ação."},
+			"pratica": "Monte o plano com responsável e data para cada fragilidade, dentro do prazo.",
+			"topic": "Plano de ação"
 		},
 		{
-			"pergunta": "Em engenharia de software, qual artefato ajuda a representar atores e funcionalidades esperadas pelo usuário?",
-			"opcoes": {"A": "Diagrama de Casos de Uso", "B": "Planilha de custos", "C": "Mapa de calor", "D": "Ata de reunião"},
-			"resposta": "A",
-			"motivos": {"A": "Casos de uso representam interações entre atores e funcionalidades do sistema."}
-		},
-		{
-			"pergunta": "Qual protocolo é usado para acessar páginas web de forma segura?",
-			"opcoes": {"A": "FTP", "B": "HTTP", "C": "HTTPS", "D": "SMTP"},
-			"resposta": "C",
-			"motivos": {"C": "HTTPS usa criptografia para proteger a comunicação entre navegador e servidor."}
-		},
-		{
-			"pergunta": "Qual prática ajuda a proteger contas contra roubo de senha?",
-			"opcoes": {"A": "Autenticação multifator", "B": "Senha compartilhada", "C": "Desativar logs", "D": "Usar a mesma senha"},
-			"resposta": "A",
-			"motivos": {"A": "A autenticação multifator exige mais de uma evidência de identidade, aumentando a segurança."}
-		},
-		{
-			"pergunta": "Na IHC, o que significa usabilidade?",
-			"opcoes": {"A": "Facilidade de uso e eficiência da interação", "B": "Quantidade de código", "C": "Preço do software", "D": "Velocidade da internet"},
-			"resposta": "A",
-			"motivos": {"A": "Usabilidade mede o quanto um sistema é fácil, eficiente e satisfatório para o usuário."}
+			"pergunta": "Quem encaminha o plano de ação ao CRE?",
+			"opcoes": {"A": "O auditor-revisado", "B": "O auditor-revisor", "C": "O CFC", "D": "O cliente selecionado"},
+			"resposta": "B",
+			"motivos": {"B": "O revisado entrega o plano ao revisor, e é o revisor que faz o encaminhamento ao CRE, junto do relatório e da carta.", "A": "O revisado entrega o plano ao revisor; não o envia direto ao CRE.", "C": "O CFC não recebe o plano nesse fluxo: o caminho é revisado, revisor e CRE.", "D": "O cliente selecionado não faz parte desse fluxo."},
+			"pratica": "Confira se relatório, carta e plano seguem juntos ao CRE.",
+			"topic": "Plano de ação"
 		}
 	],
 	"normal": [
 		{
-			"pergunta": "Qual técnica divide um problema em partes menores para facilitar sua solução em algoritmos?",
-			"opcoes": {"A": "Normalização", "B": "Decomposição", "C": "Criptografia", "D": "Virtualização"},
-			"resposta": "B",
-			"motivos": {"B": "Decompor um problema permite resolver partes menores e combinar as soluções."}
-		},
-		{
-			"pergunta": "Em banco de dados relacional, qual chave identifica de forma única cada registro de uma tabela?",
-			"opcoes": {"A": "Chave estrangeira", "B": "Chave primária", "C": "Chave pública", "D": "Chave de rede"},
-			"resposta": "B",
-			"motivos": {"B": "A chave primária identifica unicamente cada linha de uma tabela."}
-		},
-		{
-			"pergunta": "Qual prática reduz o risco de entregar software com defeitos recorrentes?",
-			"opcoes": {"A": "Testes e validação contínua", "B": "Ignorar requisitos", "C": "Testar só em produção", "D": "Remover documentação"},
+			"pergunta": "O sistema foi bem projetado e cumprido, sem deficiências relevantes. Qual relatório?",
+			"opcoes": {"A": "Sistema adequado", "B": "Com deficiências", "C": "Inadequado", "D": "Limitação de escopo"},
 			"resposta": "A",
-			"motivos": {"A": "Testes ajudam a encontrar falhas cedo e aumentam a confiabilidade do software."}
+			"motivos": {"A": "Quando o revisor conclui que o sistema de controle de qualidade foi adequadamente projetado e está sendo plenamente cumprido, emite o relatório de sistema adequado.", "B": "Se o sistema está bem projetado e plenamente cumprido, não há deficiência relevante a reportar.", "C": "Inadequado exige política em desconformidade com as normas ou descumprimento.", "D": "Limitação de escopo é quando o revisor não consegue concluir; aqui ele concluiu."},
+			"pratica": "Só conclua 'adequado' com evidência de que o sistema foi bem projetado E está sendo cumprido.",
+			"topic": "Tipos de relatório"
 		},
 		{
-			"pergunta": "Qual componente do computador executa instruções e realiza operações lógicas e aritméticas?",
-			"opcoes": {"A": "CPU", "B": "Monitor", "C": "Switch", "D": "HD externo"},
-			"resposta": "A",
-			"motivos": {"A": "A CPU é o processador responsável por executar instruções e operações do sistema."}
+			"pergunta": "Políticas de qualidade em desconformidade com as NBC. Qual relatório?",
+			"opcoes": {"A": "Sistema adequado", "B": "Com deficiências", "C": "Limitação de escopo", "D": "Sistema inadequado"},
+			"resposta": "D",
+			"motivos": {"D": "Políticas ou procedimentos em desconformidade com as normas, ou seu descumprimento, levam ao relatório de sistema inadequado.", "A": "Adequado pressupõe políticas em conformidade com as normas.", "B": "Desconformidade com as NBC vai além de falhas pontuais e leva ao 'inadequado'.", "C": "Limitação de escopo trata de falta de condições para concluir, não de política fora da norma."},
+			"pratica": "Compare as políticas do revisado com as NBC: desconformidade ou descumprimento aponta para 'inadequado'.",
+			"topic": "Tipos de relatório"
 		},
 		{
-			"pergunta": "O que a governança de TI busca alinhar?",
-			"opcoes": {"A": "Tecnologia e objetivos organizacionais", "B": "Cores do layout", "C": "Somente hardware", "D": "Apenas redes sociais"},
-			"resposta": "A",
-			"motivos": {"A": "Governança orienta tecnologia, processos e decisões para gerar valor ao negócio e à sociedade."}
-		},
-		{
-			"pergunta": "Qual preocupação se relaciona ao impacto social da tecnologia?",
-			"opcoes": {"A": "Privacidade e inclusão digital", "B": "Somente lucro", "C": "Tamanho do cabo", "D": "Cor do gabinete"},
-			"resposta": "A",
-			"motivos": {"A": "Sistemas impactam pessoas; privacidade, acessibilidade e inclusão precisam ser consideradas."}
+			"pergunta": "Condições limitam o trabalho e o revisor não consegue concluir. Qual relatório?",
+			"opcoes": {"A": "Sistema adequado", "B": "Com deficiências", "C": "Limitação de escopo", "D": "Sistema inadequado"},
+			"resposta": "C",
+			"motivos": {"C": "É o relatório com limitação de escopo ao trabalho do revisor: faltam condições de concluir sobre a revisão.", "A": "Sem conseguir concluir, o revisor não pode atestar que o sistema é adequado.", "B": "'Com deficiências' pressupõe conclusão sobre o sistema; aqui faltam condições para concluir.", "D": "Inadequado exige concluir pela desconformidade; aqui o problema é a falta de condições de trabalho."},
+			"pratica": "Registre cada limitação que impediu o trabalho: ela sustenta o relatório.",
+			"topic": "Tipos de relatório"
 		}
 	],
 	"dificil": [
 		{
-			"pergunta": "Qual estrutura é mais adequada para representar relações hierárquicas, como diretórios ou árvores de decisão?",
-			"opcoes": {"A": "Pilha", "B": "Fila", "C": "Árvore", "D": "Vetor simples"},
+			"pergunta": "Qual último relatório de revisão IMPEDE o auditor de atuar como revisor?",
+			"opcoes": {"A": "Sistema adequado", "B": "Com deficiências", "C": "Sistema inadequado", "D": "Nenhum deles"},
 			"resposta": "C",
-			"motivos": {"C": "Árvores representam relações hierárquicas entre nós, como pastas, menus e decisões."}
+			"motivos": {"C": "Só os relatórios das alíneas (c) e (d) do item 38 impedem. O relatório com deficiências, sozinho, não é impedimento.", "A": "Relatório adequado não impede ninguém de revisar.", "B": "'Com deficiências', sozinho, não impede; só os das alíneas (c) e (d).", "D": "Existem impedimentos: o inadequado e a limitação de escopo."},
+			"pratica": "Antes de aceitar ser revisor, confira o resultado da sua última revisão.",
+			"topic": "Impedimentos do revisor"
 		},
 		{
-			"pergunta": "Em SQL, qual cláusula normalmente filtra registros em uma consulta?",
-			"opcoes": {"A": "WHERE", "B": "TABLE", "C": "DATABASE", "D": "INDEX"},
-			"resposta": "A",
-			"motivos": {"A": "WHERE define condições para selecionar apenas os registros desejados."}
+			"pergunta": "Para ser revisor, o auditor precisa ter feito ao menos uma auditoria nos últimos:",
+			"opcoes": {"A": "1 ano", "B": "2 anos", "C": "3 anos", "D": "4 anos"},
+			"resposta": "B",
+			"motivos": {"B": "O impedimento vale quando não houve nenhum trabalho de auditoria nos dois anos anteriores ao da revisão pretendida.", "A": "1 ano é mais rígido que a norma, que olha os dois anos anteriores.", "C": "3 anos é mais do que a norma exige.", "D": "4 anos é o ciclo de revisão, não a janela de atuação recente."},
+			"pratica": "Mantenha o registro das auditorias dos últimos 2 anos para comprovar experiência recente.",
+			"topic": "Impedimentos do revisor"
 		},
 		{
-			"pergunta": "Qual princípio de projeto orientado a objetos favorece esconder detalhes internos e expor apenas o necessário?",
-			"opcoes": {"A": "Encapsulamento", "B": "Fragmentação", "C": "Redundância", "D": "Latência"},
-			"resposta": "A",
-			"motivos": {"A": "Encapsulamento protege o estado interno e oferece uma interface controlada de acesso."}
-		},
-		{
-			"pergunta": "Em redes, qual equipamento costuma encaminhar pacotes entre redes diferentes?",
-			"opcoes": {"A": "Roteador", "B": "Teclado", "C": "Hub USB", "D": "Impressora"},
-			"resposta": "A",
-			"motivos": {"A": "Roteadores conectam redes distintas e encaminham pacotes até seus destinos."}
-		},
-		{
-			"pergunta": "Qual conceito representa a capacidade de um sistema continuar funcionando mesmo diante de falhas?",
-			"opcoes": {"A": "Tolerância a falhas", "B": "Obsolescência", "C": "Polimorfismo visual", "D": "Fragmentação de tela"},
-			"resposta": "A",
-			"motivos": {"A": "Tolerância a falhas usa redundância e recuperação para manter serviços disponíveis."}
-		},
-		{
-			"pergunta": "Qual abordagem ajuda a avaliar se uma interface atende pessoas com diferentes limitações e contextos?",
-			"opcoes": {"A": "Acessibilidade", "B": "Overclock", "C": "Desnormalização total", "D": "Ping"},
-			"resposta": "A",
-			"motivos": {"A": "Acessibilidade busca tornar sistemas utilizáveis por pessoas com diferentes necessidades."}
+			"pergunta": "Auditor que ainda não passou pela sua primeira revisão pelos pares:",
+			"opcoes": {"A": "Pode ser revisor", "B": "Não pode ser revisor", "C": "Pode, com aval do CRE", "D": "Pode, se for firma grande"},
+			"resposta": "B",
+			"motivos": {"B": "Não ter sido submetido à primeira revisão pelos pares é hipótese de impedimento para atuar como revisor.", "A": "Quem nunca passou pela primeira revisão está impedido de revisar.", "C": "A norma não prevê exceção por aval do CRE.", "D": "O porte da firma não afasta o impedimento."},
+			"pratica": "Primeiro seja revisado; só depois aceite atuar como revisor.",
+			"topic": "Impedimentos do revisor"
 		}
 	]
 }

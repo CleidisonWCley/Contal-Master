@@ -1,8 +1,7 @@
 extends RefCounted
 class_name ButtonStyles
 
-# V0.9.5 — Paleta fiel ao Pygame.
-# Mantém o acabamento do Godot, mas usa as cores base/hover da versão original.
+# V0.9.5 — Paleta base dos botões (cores base/hover da versão original).
 
 const WHITE := Color(1.0, 1.0, 1.0, 1.0)
 const BLACK := Color(0.0, 0.0, 0.0, 1.0)
@@ -11,7 +10,7 @@ const BORDER_DARK := Color(0.118, 0.118, 0.118, 1.0)
 const GOLD := Color(1.0, 0.843, 0.0, 1.0)
 const GOLD_SOFT := Color(1.0, 0.875, 0.314, 1.0)
 
-# Menu principal Pygame
+# Menu principal
 const MAIN_START := Color(0.784, 0.275, 0.275, 0.98)
 const MAIN_START_HOVER := Color(0.941, 0.431, 0.431, 1.0)
 const MAIN_SETTINGS := Color(0.275, 0.431, 0.784, 0.98)
@@ -36,7 +35,7 @@ const MAGIC_GOLD_BORDER := Color(1.0, 0.820, 0.220, 1.0)
 const MAGIC_CYAN_BORDER := Color(0.360, 0.900, 1.0, 1.0)
 const MAGIC_CARD_PRESSED := Color(0.052, 0.068, 0.130, 1.0)
 
-# Configurações Pygame
+# Configurações
 const SETTINGS_PANEL := Color(0.078, 0.098, 0.157, 0.94)
 const SETTINGS_EASY := Color(0.196, 0.471, 0.863, 0.98)
 const SETTINGS_EASY_HOVER := Color(0.353, 0.627, 1.0, 1.0)

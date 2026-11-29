@@ -101,8 +101,8 @@ const ACHIEVEMENTS := [
 	},
 	{
 		"id": "sistema_intacto",
-		"title": "Sistema Intacto!",
-		"description": "Complete Forca Tecnica com integridade 100% no sistema.",
+		"title": "Integridade Intacta!",
+		"description": "Complete a Forca Técnica com integridade 100%.",
 		"icon": "puzzle",
 		"icon_path": Paths.ACH_SISTEMA_INTACTO
 	},
