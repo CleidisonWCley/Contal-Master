@@ -921,7 +921,7 @@ func _player_car_y_ratio_for_progress(progress: float) -> float:
 	# V0.16.11.1: a reta final do carro e a desaceleracao do cenario comecam JUNTAS (mesmo instante) e terminam JUNTAS em progress = 1.0,
 	# ou seja, exatamente em DRIVE_DURATION_SECONDS. O carro para no meio da pista (CAR_DECISION_STOP_Y_RATIO), sem precisar encostar na placa.
 	var final_start: float = maxf(_final_deceleration_start_progress(), hold_start + 0.04)
-	var safe_y: float = DLConfig.CAR_ROUTE_SAFE_HOLD_Y_RATIO
+	var safe_y: float = float(DLConfig.CAR_ROUTE_SAFE_HOLD_Y_RATIO_BY_DIFFICULTY.get(difficulty, DLConfig.CAR_ROUTE_SAFE_HOLD_Y_RATIO))   # V0.16.24: por dificuldade
 	var stop_y: float = _car_decision_stop_y_ratio()
 	var mid_stop_y: float = maxf(stop_y, DLConfig.CAR_PRE_STOP_Y_RATIO)
 	var pre_final_y: float = maxf(mid_stop_y, safe_y - DLConfig.CAR_ROUTE_SAFE_HOLD_DRIFT)
@@ -1763,7 +1763,7 @@ func _difficulty_motion_factor() -> float:
 		"normal":
 			return 1.72
 		"dificil":
-			return 2.35
+			return 2.05   # V0.16.24: era 2.35 (Normal 1.72)
 		_:
 			return 1.25
 

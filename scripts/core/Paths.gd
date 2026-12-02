@@ -307,8 +307,6 @@ const SFX_WRONG := "res://assets/sounds/efeitos/errado.ogg"
 const SFX_EXPLOSION := "res://assets/sounds/efeitos/explosion.ogg"
 const SFX_ROULETTE := "res://assets/sounds/efeitos/roleta.ogg"
 const SFX_ACHIEVEMENT := "res://assets/sounds/efeitos/conquista.ogg"
-const SFX_CAR_ACCELERATION := "res://assets/sounds/efeitos/car_acceleration.ogg"
-const SFX_CAR_ENGINE_LOOP := "res://assets/sounds/efeitos/car_engine_loop.ogg"
 ## V0.13.4: porta da sala de reuniao abrindo (ArrivalScene). Gerado por tools/audio/gerar_som_porta.py.
 const SFX_DOOR := "res://assets/sounds/efeitos/porta_abrindo.ogg"
 

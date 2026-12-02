@@ -333,7 +333,7 @@ func _traffic_wave_combo_delay_base(count: int) -> float:
 		"normal":
 			return 1.18 if count >= 3 else 1.24
 		"dificil":
-			return 0.96 if count >= 3 else 1.04
+			return 1.05 if count >= 3 else 1.15   # V0.16.24: era 0.96 / 1.04
 	return 1.24
 
 func _traffic_wave_combo_retry_delay() -> float:
@@ -452,7 +452,7 @@ func _same_lane_spacing_ratio() -> float:
 		"normal":
 			return 0.170
 		"dificil":
-			return 0.150
+			return 0.175   # V0.16.24: era 0.150 (0.86 s entre carros; agora ~1.1 s)
 		_:
 			return 0.185
 
@@ -463,7 +463,7 @@ func _cross_lane_spacing_ratio() -> float:
 		"normal":
 			return 0.182
 		"dificil":
-			return 0.155
+			return 0.200   # V0.16.24: era 0.155 (faixa oposta: 0.88 s; agora ~1.2 s, troca de faixa leva 0.46 s)
 		_:
 			return 0.200
 

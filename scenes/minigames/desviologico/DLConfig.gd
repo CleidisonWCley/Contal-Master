@@ -25,13 +25,27 @@ const WATER_EDGE_X0 := 550.0             # x da borda da grama no horizonte (lad
 const WATER_EDGE_SLOPE := 1.68           # quanto a borda vai para a esquerda a cada pixel descido
 const WATER_EDGE_MARGIN := 9.0           # folga entre a grama e o efeito (o efeito nunca invade a mureta)
 const TUTORIAL_ARROW_SPRITES := Paths.DL_TUTORIAL_ARROWS
-const ENGINE_ACCELERATION_SOUND := Paths.SFX_CAR_ACCELERATION
-const ENGINE_LOOP_SOUND := Paths.SFX_CAR_ENGINE_LOOP
-const ENGINE_ACCELERATION_LOOP_ID := "desvio_velox_acceleration"
-const ENGINE_LOOP_ID := "desvio_velox_engine"
+# V0.16.23: motor 100% sintetizado por script (modules/DLEngineSynth.gd + DLEngineAudio.gd). Os .ogg de motor sairam.
+# Tres camadas travadas no mesmo tom (aceleracao / equilibrio / cruzeiro) que so mudam de volume, guiadas pelo
+# velocimetro e pelo tempo de aceleracao do proprio jogo: qualquer duracao ou velocidade maxima nova se adapta sozinha.
 const DESVIO_MUSIC_VOLUME_DB := -1.0
-const ENGINE_ACCELERATION_VOLUME_DB := -4.0
-const ENGINE_LOOP_VOLUME_DB := -7.0
+const ENGINE_SOUND_VOLUME_DB := -6.5          # nivel geral do motor (o SFX do menu de configuracoes continua valendo)
+const ENGINE_LAYER_TRIM_DB := [0.0, 0.0, 0.0] # ajuste fino por camada: aceleracao, equilibrio, cruzeiro
+const ENGINE_RPM_CURVE := 2.6                 # maior = rotacao sobe mais rapido e acalma antes (fase de equilibrio mais longa)
+const ENGINE_BALANCE_START_RATIO := 0.50      # fracao do tempo de aceleracao em que o pe comeca a aliviar
+const ENGINE_BALANCE_END_RATIO := 0.94        # fracao em que o motor ja esta 100% em cruzeiro (antes do carro chegar a velocidade maxima)
+const ENGINE_THROTTLE_CRUISE := 0.25          # acelerador em velocidade de cruzeiro
+const ENGINE_LOAD_VOLUME_MIN := 0.62          # volume com acelerador solto (1.0 = pe fundo)
+const ENGINE_STOP_FADE_SPEED_RATIO := 0.10    # na freada final o som some quando a velocidade cai abaixo disso
+const ENGINE_WOBBLE_PITCH := 0.006            # oscilacao organica do tom (0 desliga)
+const ENGINE_WOBBLE_VOLUME := 0.05            # oscilacao organica do volume (0 desliga)
+const ENGINE_SMOOTH_PITCH_S := 0.045          # suavizacao (s): tom
+const ENGINE_SMOOTH_GAIN_S := 0.070           # suavizacao (s): volumes das camadas
+const ENGINE_SOUND_PROFILE_BY_DIFFICULTY := {
+	"facil": {"cruise_rpm": 0.80, "pitch_idle": 0.52, "pitch_top": 1.60},
+	"normal": {"cruise_rpm": 0.85, "pitch_idle": 0.55, "pitch_top": 1.75},
+	"dificil": {"cruise_rpm": 0.90, "pitch_idle": 0.58, "pitch_top": 1.90}
+}
 const ENGINE_ACCELERATION_DURATION_BY_DIFFICULTY := {
 	"facil": 3.2,
 	"normal": 3.8,
@@ -59,6 +73,14 @@ const PLAYER_CAR_FAR_ROUTE_SCALE := 0.50
 # zona segura final. O Bionix sobe, segura em uma altura jogável
 # só avança para mais perto da bifurcação quando os spawns novos já estão encerrando.
 const CAR_ROUTE_SAFE_HOLD_Y_RATIO := 0.52   # V0.16.12: altura que o Bionix alcanca na subida (era 0.575, ~metade da pista). 0.575 antigo | 0.50 bem perto da bifurcacao
+# V0.16.24: altura de retencao por dificuldade. No Dificil os carros chegam bem mais rapido; com o Bionix em 0.52 (colado no horizonte,
+# onde os carros nascem) a janela entre o carro aparecer e bater era ~1.0 s (Normal 1.16 s) e a troca de faixa sozinha leva 0.46 s.
+# Em 0.55 o Dificil fica com ~1.1 s (medido por robo: ver docs). Facil/Normal continuam exatamente em CAR_ROUTE_SAFE_HOLD_Y_RATIO.
+const CAR_ROUTE_SAFE_HOLD_Y_RATIO_BY_DIFFICULTY := {
+	"facil": 0.52,
+	"normal": 0.52,
+	"dificil": 0.55
+}
 const CAR_ROUTE_SAFE_HOLD_DRIFT := 0.025    # continua subindo devagar ate o inicio da freada final (era 0.018)
 # V0.16.12: progresso (0..1 do percurso) em que o Bionix chega na altura acima. Antes 0.64/0.70/0.75: a subida era lenta e ele
 # ficava parado na metade da pista. Agora sobe mais rapido e segue avancando devagar ate a freada final.
@@ -106,7 +128,7 @@ const TRAFFIC_WAVE_SPAWN_GRACE_SECONDS := 0.24
 const BIONIX_MAX_SPEED_KMH := {
 	"facil": 160.0,
 	"normal": 200.0,
-	"dificil": 240.0
+	"dificil": 225.0   # V0.16.24: era 240 (Normal 200)
 }
 # inclinação arcade leve do Bionix nas trocas de faixa.
 const CAR_LANE_TILT_DEGREES := 5.0
@@ -164,7 +186,7 @@ const DIFFICULTY_RULES := {
 		"wrong_loss": 6.0,
 		"wrong_route_loss": 6.0,
 		"world_speed": 540.0,
-		"npc_speed": 255.0,
+		"npc_speed": 285.0,
 		"spawn_base": 2.58,
 		"max_npcs": 3,
 		"drive_base": 35.0
@@ -175,8 +197,8 @@ const DIFFICULTY_RULES := {
 		"collision_loss": 16.7,
 		"wrong_loss": 8.0,
 		"wrong_route_loss": 8.0,
-		"world_speed": 620.0,
-		"npc_speed": 292.0,
+		"world_speed": 720.0,
+		"npc_speed": 300.0,
 		# V0.13.13.4: Normal ganha um pouco mais de pressão,
 		# mas mantém distâncias seguras de desvio.
 		"spawn_base": 1.88,
@@ -191,8 +213,9 @@ const DIFFICULTY_RULES := {
 		"collision_loss": 25.0,
 		"wrong_loss": 10.0,
 		"wrong_route_loss": 10.0,
-		"world_speed": 890.0,
-		"npc_speed": 405.0,
+		# V0.16.24: velocidades reduzidas (890/405 -> 770/345): o cerebro precisa acompanhar. Ainda acima do Normal (620/292).
+		"world_speed": 800.0,
+		"npc_speed": 400.0,
 		"spawn_base": 1.42,
 		"max_npcs": 4,
 		"drive_base": 35.0
@@ -226,7 +249,7 @@ const TRAFFIC_MAX_NPCS_CAP := {"facil": 3, "normal": 4, "dificil": 5}
 const TRAFFIC_COMBO_DELAY_MULT := [1.00, 0.98, 0.95, 0.92, 0.89, 0.86]
 # V0.16.13 - DIRETOR DINAMICO DE TRAFEGO (substitui as ondas fixas e a sacola de padroes).
 # Intervalo medio entre ondas (s) por dificuldade, multiplicado por horario (Amanhecer ... Noite) e sorteado entre 0.78x e 1.30x.
-const DIRECTOR_INTERVAL := {"facil": 1.50, "normal": 1.38, "dificil": 1.10}
+const DIRECTOR_INTERVAL := {"facil": 1.40, "normal": 1.30, "dificil": 1.00}
 const DIRECTOR_INTERVAL_ROUND_MULT := [1.00, 0.95, 0.90, 0.86, 0.82, 0.78]
 # Chance de a onda ter 2 carros (senao 1). Nunca 3. Sobe a cada horario; multiplicada por dificuldade.
 const DIRECTOR_PAIR_CHANCE_BY_ROUND := [0.18, 0.26, 0.34, 0.42, 0.48, 0.55]
@@ -244,7 +267,7 @@ const DIRECTOR_DWELL_FULL_SECONDS := 4.0
 # Maximo de ondas seguidas na mesma faixa (a seguinte vai para a outra): evita fila longa numa faixa so.
 const DIRECTOR_MAX_SAME_LANE_STREAK := 2
 # Folga do jogador por TEMPO: o NPC so nasce se levar pelo menos isso ate o Bionix (na faixa oposta vale o fator abaixo).
-const SPAWN_MIN_REACTION_SECONDS := {"facil": 1.10, "normal": 0.90, "dificil": 0.66}
+const SPAWN_MIN_REACTION_SECONDS := {"facil": 1.10, "normal":0.95,"dificil": 0.75}  # V0.16.24: era 0.66 (a troca de faixa sozinha leva 0.46 s)
 const SPAWN_OTHER_LANE_REACTION_FACTOR := 0.80
 # Teto de carros visiveis ao mesmo tempo (inclui os que ja passaram do Bionix e ainda saem da tela): protege o desempenho no navegador.
 const DIRECTOR_MAX_VISIBLE_NPCS := 6
