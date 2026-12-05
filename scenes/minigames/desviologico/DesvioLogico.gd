@@ -417,7 +417,9 @@ func _dot(center: Vector2, radius: float, color: Color, alpha: float) -> void:
 func _on_traffic_dots_draw() -> void:
 	# 6 bolinhas = 6 horários. Acesas até o horário atual; a atual pulsa. Azul (1-2), amarelo (3-4), vermelho (5-6).
 	var count: int = DLConfig.TOTAL_ROUNDS
-	var pulse: float = 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) / 1000.0 * 4.2)
+	# V0.16.27: a bolinha atual pulsa mais rapido conforme o trafego do horario (azul calmo -> vermelho agitado).
+	var pulse_speed: float = lerpf(3.2, 6.2, DLConfig.traffic_level(current_round))
+	var pulse: float = 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) / 1000.0 * pulse_speed)
 	var step: float = traffic_dots.size.x / float(count)
 	for i in range(count):
 		var center := Vector2(step * (float(i) + 0.5), traffic_dots.size.y * 0.5)
@@ -1678,7 +1680,12 @@ func _apply_route_reached_bonus_once() -> void:
 	if route_result_applied:
 		return
 	route_result_applied = true
-	_apply_score_delta(_route_reached_score_delta())
+	var reached_points: int = _route_reached_score_delta()
+	_apply_score_delta(reached_points)
+	# V0.16.26: feedback audiovisual da bifurcacao. O "+N" do canto de pontos ganha o mesmo som das respostas corretas
+	# (so quando o "+N" realmente aparece: bonus maior que zero depois da escala de pontos do modo).
+	if _scaled_score_delta(reached_points) > 0 and has_node("/root/AudioManager"):
+		AudioManager.play_sfx("correto")
 
 func _apply_route_failed_penalty_once() -> void:
 	if route_result_applied:
@@ -1686,10 +1693,13 @@ func _apply_route_failed_penalty_once() -> void:
 	route_result_applied = true
 	_apply_score_delta(_route_failed_score_delta())
 
+func _scaled_score_delta(delta_points: int) -> int:
+	return roundi(float(delta_points) * SettingsManager.question_score_scale("desvio_logico"))   # V0.16.1
+
 func _apply_score_delta(delta_points: int) -> void:
 	if delta_points == 0:
 		return
-	delta_points = roundi(float(delta_points) * SettingsManager.question_score_scale("desvio_logico"))   # V0.16.1
+	delta_points = _scaled_score_delta(delta_points)
 	local_points += delta_points
 	if has_node("/root/ScoreManager"):
 		ScoreManager.add_points(delta_points)
@@ -1854,11 +1864,9 @@ func _on_road_layer_draw() -> void:
 		return
 	if state == DLConfig.STATE_ACCELERATION or state == DLConfig.STATE_DRIVE:
 		_draw_road_motion(viewport_size)
-	if state == DLConfig.STATE_DECISION:
-		var left_color: Color = Color(0.0, 0.95, 1.0, 0.12)
-		var right_color: Color = Color(1.0, 0.55, 0.0, 0.12)
-		road_layer.draw_rect(Rect2(0, viewport_size.y * 0.25, viewport_size.x * 0.50, viewport_size.y * 0.75), left_color, true)
-		road_layer.draw_rect(Rect2(viewport_size.x * 0.50, viewport_size.y * 0.25, viewport_size.x * 0.50, viewport_size.y * 0.75), right_color, true)
+	# V0.16.28: na escolha NAO se pinta mais nada aqui. Antes, duas faixas translucidas (esquerda ciano, direita laranja) eram
+	# desenhadas sobre a pista nas mesmas areas dos botoes de clique e pareciam "dois botoes visiveis". Os botoes de clique
+	# (LaneClickLayer) continuam existindo, 100% invisiveis; as cores agora ficam so na borda dos cartoes ROTA A / ROTA B.
 
 func _draw_road_motion(viewport_size: Vector2) -> void:
 	var road_top: float = viewport_size.y * 0.345
@@ -2100,8 +2108,10 @@ func _apply_choice_arrow(button: Button, points_right: bool) -> void:
 	button.expand_icon = false
 	button.add_theme_constant_override("icon_max_width", 30)
 	button.add_theme_constant_override("h_separation", 12)
+	# V0.16.29: a seta da Rota B (aponta para a direita) e laranja; a da Rota A segue ciano.
+	var arrow_color: Color = DLConfig.ROUTE_B_ARROW_COLOR if points_right else DLConfig.ROUTE_A_ARROW_COLOR
 	for color_name in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color", "icon_hover_pressed_color"]:
-		button.add_theme_color_override(color_name, Color(0.0, 0.95, 1.0))
+		button.add_theme_color_override(color_name, arrow_color)
 
 
 func _make_choice_button(label: String) -> Button:
@@ -2109,7 +2119,9 @@ func _make_choice_button(label: String) -> Button:
 	button.text = label
 	FontScale.set_size(button, 22)
 	button.add_theme_color_override("font_color", Color(1, 1, 1))
-	button.add_theme_stylebox_override("normal", _make_panel_style(Color(0.02, 0.04, 0.10, 0.82), Color(0.0, 0.95, 1.0, 0.78), 18, 2))
+	# V0.16.28: borda por rota (A azul claro, B laranja); so a borda muda.
+	var route_border: Color = DLConfig.ROUTE_B_BORDER_COLOR if label == "B" else DLConfig.ROUTE_A_BORDER_COLOR
+	button.add_theme_stylebox_override("normal", _make_panel_style(Color(0.02, 0.04, 0.10, 0.82), route_border, 18, 2))
 	button.add_theme_stylebox_override("hover", _make_panel_style(Color(0.03, 0.16, 0.26, 0.95), Color(1.0, 1.0, 1.0, 0.88), 18, 2))
 	button.add_theme_stylebox_override("pressed", _make_panel_style(Color(0.08, 0.32, 0.42, 0.98), Color(1.0, 0.82, 0.18, 0.92), 18, 2))
 	return button

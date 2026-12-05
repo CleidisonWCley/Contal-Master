@@ -146,16 +146,16 @@ func _director_wave_size() -> int:
 	if g._route_progress_ratio() < _traffic_pair_min_progress():
 		return 1
 	var idx: int = DLConfig.traffic_index(g.current_round)
-	var chance: float = float(DLConfig.DIRECTOR_PAIR_CHANCE_BY_ROUND[idx]) * float(DLConfig.DIRECTOR_PAIR_DIFFICULTY_MULT.get(g.difficulty, 1.0))
+	var chance: float = DLConfig.traffic_pair_chance(idx) * float(DLConfig.DIRECTOR_PAIR_DIFFICULTY_MULT.get(g.difficulty, 1.0))   # V0.16.27: curva do dia
 	return 2 if randf() < clampf(chance, 0.0, 0.85) else 1
 
 func _director_pick_lane() -> int:
 	pick_forced = false
 	if not traffic_safe_opening_done:
 		return opening_first_lane if traffic_opening_step <= 0 else _other_lane(opening_first_lane)
-	var gap_max: float = float(DLConfig.DIRECTOR_MAX_LANE_GAP.get(g.difficulty, 3.0))
+	var gap_max: float = float(DLConfig.DIRECTOR_MAX_LANE_GAP.get(g.difficulty, 3.0)) * DLConfig.traffic_lane_gap_mult(g.current_round)   # V0.16.27: de manha a faixa pode ficar mais tempo vazia
 	# a garantia dispara um intervalo medio ANTES do limite, porque a proxima onda ainda leva esse tempo para sair
-	var wait_estimate: float = float(DLConfig.DIRECTOR_INTERVAL.get(g.difficulty, 1.5)) * float(DLConfig.DIRECTOR_INTERVAL_ROUND_MULT[DLConfig.traffic_index(g.current_round)])
+	var wait_estimate: float = float(DLConfig.DIRECTOR_INTERVAL.get(g.difficulty, 1.5)) * DLConfig.traffic_interval_mult(g.current_round)
 	var trigger: float = maxf(gap_max - wait_estimate, gap_max * 0.4)
 	var left_idle: float = _lane_idle_seconds(DLConfig.LANE_LEFT)
 	var right_idle: float = _lane_idle_seconds(DLConfig.LANE_RIGHT)
@@ -273,7 +273,7 @@ func _log_spawn(lane: int, count: int) -> void:
 ## Intervalo ate a proxima onda: curto (mais carros), encolhe a cada horario e sempre sorteado (sem ritmo fixo para decorar).
 func _spawn_interval() -> float:
 	var idx: int = DLConfig.traffic_index(g.current_round)
-	var base: float = float(DLConfig.DIRECTOR_INTERVAL.get(g.difficulty, 1.5)) * float(DLConfig.DIRECTOR_INTERVAL_ROUND_MULT[idx])
+	var base: float = float(DLConfig.DIRECTOR_INTERVAL.get(g.difficulty, 1.5)) * DLConfig.traffic_interval_mult(idx)   # V0.16.27: curva do dia
 	return base * randf_range(0.78, 1.30)
 
 func _spawn_npc_at(lane: int, y: float, initial_traffic: bool = false, speed_multiplier: float = 1.0) -> void:

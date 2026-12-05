@@ -64,6 +64,14 @@ const CAR_SIGN_APPROACH_SECONDS := 2.0     # aproximacao final da placa: so nos 
 const CENTER_BLEND_LEAD_SECONDS := 2.6     # a centralizacao comeca 2,6 s antes do fim...
 const CENTER_DONE_BEFORE_END_SECONDS := 0.6  # ...e termina 0,6 s antes do fim (o carro chega reto na placa)
 const DECISION_STOP_HOLD_SECONDS := 0.7    # carro parado + velocimetro 0 antes da pergunta aparecer
+
+# V0.16.28: cor da BORDA dos cartoes de resposta na bifurcacao (so a borda; fundo e fonte continuam iguais).
+# Rota A (esquerda) = azul claro | Rota B (direita) = laranja. Ao passar o mouse/pressionar, a borda continua branca/dourada.
+const ROUTE_A_BORDER_COLOR := Color(0.45, 0.82, 1.0, 0.95)
+const ROUTE_B_BORDER_COLOR := Color(1.0, 0.58, 0.14, 0.95)
+# V0.16.29: cor das SETAS dos cartoes (A segue ciano como sempre; B laranja, combinando com a borda).
+const ROUTE_A_ARROW_COLOR := Color(0.0, 0.95, 1.0)
+const ROUTE_B_ARROW_COLOR := Color(1.0, 0.58, 0.14)
 #o Bionix sobe na rota e precisa reduzir escala com a profundidade.
 # colisão usa o retângulo visual real do Velox durante toda a subida.
 const PLAYER_CAR_NEAR_ROUTE_SCALE := 1.0
@@ -186,7 +194,7 @@ const DIFFICULTY_RULES := {
 		"wrong_loss": 6.0,
 		"wrong_route_loss": 6.0,
 		"world_speed": 540.0,
-		"npc_speed": 285.0,
+		"npc_speed": 262.0,   # V0.16.25: era 285 (com 285 o Facil ficou igual ao Normal em tempo de reacao)
 		"spawn_base": 2.58,
 		"max_npcs": 3,
 		"drive_base": 35.0
@@ -197,8 +205,8 @@ const DIFFICULTY_RULES := {
 		"collision_loss": 16.7,
 		"wrong_loss": 8.0,
 		"wrong_route_loss": 8.0,
-		"world_speed": 720.0,
-		"npc_speed": 300.0,
+		"world_speed": 620.0,
+		"npc_speed": 292.0,
 		# V0.13.13.4: Normal ganha um pouco mais de pressão,
 		# mas mantém distâncias seguras de desvio.
 		"spawn_base": 1.88,
@@ -215,7 +223,7 @@ const DIFFICULTY_RULES := {
 		"wrong_route_loss": 10.0,
 		# V0.16.24: velocidades reduzidas (890/405 -> 770/345): o cerebro precisa acompanhar. Ainda acima do Normal (620/292).
 		"world_speed": 800.0,
-		"npc_speed": 400.0,
+		"npc_speed": 360.0,   # V0.16.25: era 400 (com 400 o intervalo entre carros caia abaixo de 1,0 s)
 		"spawn_base": 1.42,
 		"max_npcs": 4,
 		"drive_base": 35.0
@@ -249,11 +257,11 @@ const TRAFFIC_MAX_NPCS_CAP := {"facil": 3, "normal": 4, "dificil": 5}
 const TRAFFIC_COMBO_DELAY_MULT := [1.00, 0.98, 0.95, 0.92, 0.89, 0.86]
 # V0.16.13 - DIRETOR DINAMICO DE TRAFEGO (substitui as ondas fixas e a sacola de padroes).
 # Intervalo medio entre ondas (s) por dificuldade, multiplicado por horario (Amanhecer ... Noite) e sorteado entre 0.78x e 1.30x.
-const DIRECTOR_INTERVAL := {"facil": 1.40, "normal": 1.30, "dificil": 1.00}
-const DIRECTOR_INTERVAL_ROUND_MULT := [1.00, 0.95, 0.90, 0.86, 0.82, 0.78]
+const DIRECTOR_INTERVAL := {"facil": 1.50, "normal": 1.26, "dificil": 1.00}   # V0.16.25: facil 1.40->1.50, normal 1.30->1.26
+# (V0.16.27: DIRECTOR_INTERVAL_ROUND_MULT saiu. O intervalo por horario agora vem da CURVA DO DIA, ver "TRAFEGO POR HORARIO" abaixo.)
 # Chance de a onda ter 2 carros (senao 1). Nunca 3. Sobe a cada horario; multiplicada por dificuldade.
-const DIRECTOR_PAIR_CHANCE_BY_ROUND := [0.18, 0.26, 0.34, 0.42, 0.48, 0.55]
-const DIRECTOR_PAIR_DIFFICULTY_MULT := {"facil": 0.90, "normal": 1.00, "dificil": 1.15}
+# (V0.16.27: DIRECTOR_PAIR_CHANCE_BY_ROUND saiu: a chance de dupla agora vem da CURVA DO DIA.)
+const DIRECTOR_PAIR_DIFFICULTY_MULT := {"facil": 0.90, "normal": 1.00, "dificil": 1.25}   # V0.16.25: dificil 1.15->1.25 (mais duplas)
 const DIRECTOR_PAIR_OPPOSITE_CHANCE := 0.40   # 2o carro da dupla na faixa oposta (senao na mesma, em sequencia)
 # Maximo de segundos que uma faixa pode ficar sem receber carro (garante o que desviar dos dois lados).
 const DIRECTOR_MAX_LANE_GAP := {"facil": 5.4, "normal": 4.2, "dificil": 3.6}
@@ -267,12 +275,47 @@ const DIRECTOR_DWELL_FULL_SECONDS := 4.0
 # Maximo de ondas seguidas na mesma faixa (a seguinte vai para a outra): evita fila longa numa faixa so.
 const DIRECTOR_MAX_SAME_LANE_STREAK := 2
 # Folga do jogador por TEMPO: o NPC so nasce se levar pelo menos isso ate o Bionix (na faixa oposta vale o fator abaixo).
-const SPAWN_MIN_REACTION_SECONDS := {"facil": 1.10, "normal":0.95,"dificil": 0.75}  # V0.16.24: era 0.66 (a troca de faixa sozinha leva 0.46 s)
+const SPAWN_MIN_REACTION_SECONDS := {"facil": 1.10, "normal": 0.90, "dificil": 0.80}   # V0.16.24: era 0.66 (a troca de faixa sozinha leva 0.46 s)
 const SPAWN_OTHER_LANE_REACTION_FACTOR := 0.80
 # Teto de carros visiveis ao mesmo tempo (inclui os que ja passaram do Bionix e ainda saem da tela): protege o desempenho no navegador.
 const DIRECTOR_MAX_VISIBLE_NPCS := 6
 # O ultimo NPC precisa sair de vista pelo menos isto antes de a pergunta abrir.
 const DIRECTOR_EXIT_MARGIN_SECONDS := 0.5
+
+# ---------------------------------------------------------------------------
+# V0.16.27 - TRAFEGO POR HORARIO (curva do dia). Vale para as 3 dificuldades e e a mesma das bolinhas do painel:
+#   azul (horarios 1-2) = leve | amarelo (3-4) = moderado | vermelho (5-6) = pesado.
+# Uma unica curva TRAFFIC_DAY_LEVEL (0 = amanhecer vazio, 1 = pico da noite) alimenta TRES coisas ao mesmo tempo:
+#   1) intervalo entre ondas  2) quanto tempo uma faixa pode ficar sem carro  3) chance de dupla.
+# O PICO (nivel 1) continua sendo o que cada dificuldade ja tinha (DIRECTOR_INTERVAL x 0.78); o que mudou e que os horarios
+# anteriores ficam bem mais vazios. Antes, o Amanhecer ja nascia colado no espacamento seguro e a regra "cada faixa recebe carro a
+# cada X s" era igual o dia inteiro, entao o trafego quase nao variava (10,5 carros no Amanhecer x 11,2 na Noite).
+# Edite so esta tabela e as 6 constantes abaixo para rebalancear. O ESPACAMENTO SEGURO entre carros nao muda.
+# ---------------------------------------------------------------------------
+const TRAFFIC_DAY_LEVEL := [0.00, 0.19, 0.39, 0.59, 0.79, 1.00]
+# Multiplicador do intervalo entre ondas no nivel 0 (Amanhecer) e no nivel 1 (Noite). Entre os dois a DENSIDADE sobe em linha reta.
+const TRAFFIC_INTERVAL_MULT_MORNING := 3.1
+const TRAFFIC_INTERVAL_MULT_NIGHT := 1.08
+# Multiplicador do tempo maximo que uma faixa fica sem carro (DIRECTOR_MAX_LANE_GAP): 1.0 = valor da dificuldade (pico).
+const TRAFFIC_LANE_GAP_MULT_MORNING := 2.4
+const TRAFFIC_LANE_GAP_MULT_NIGHT := 1.00
+# Chance de a onda ter 2 carros (multiplicada por DIRECTOR_PAIR_DIFFICULTY_MULT).
+const TRAFFIC_PAIR_CHANCE_MORNING := 0.04
+const TRAFFIC_PAIR_CHANCE_NIGHT := 0.55
+
+static func traffic_level(round_index: int) -> float:
+	return float(TRAFFIC_DAY_LEVEL[traffic_index(round_index)])
+
+## Multiplicador do intervalo entre ondas do horario (interpola a densidade = 1/intervalo, nao o intervalo).
+static func traffic_interval_mult(round_index: int) -> float:
+	var density: float = lerpf(1.0 / TRAFFIC_INTERVAL_MULT_MORNING, 1.0 / TRAFFIC_INTERVAL_MULT_NIGHT, traffic_level(round_index))
+	return 1.0 / maxf(density, 0.0001)
+
+static func traffic_lane_gap_mult(round_index: int) -> float:
+	return lerpf(TRAFFIC_LANE_GAP_MULT_MORNING, TRAFFIC_LANE_GAP_MULT_NIGHT, traffic_level(round_index))
+
+static func traffic_pair_chance(round_index: int) -> float:
+	return lerpf(TRAFFIC_PAIR_CHANCE_MORNING, TRAFFIC_PAIR_CHANCE_NIGHT, traffic_level(round_index))
 
 ## V0.16.1: horario (0..5) de uma questao quando o minigame tem 2, 4, 8 ou 10 questoes: a primeira e sempre o
 ## Amanhecer, a ultima a Noite, e o trafego nunca diminui. Com 6 questoes devolve a propria posicao.
